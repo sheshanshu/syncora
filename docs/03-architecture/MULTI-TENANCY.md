@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Intended repository path** | `docs/03-architecture/MULTI-TENANCY.md` (no repository exists yet — see §1) |
+| **Repository path** | `docs/03-architecture/MULTI-TENANCY.md` |
 | **Document status** | **DRAFT FOR ARCHITECTURE REVIEW — not approved.** Nothing in this document may be implemented until the approval gate in §27 is passed. |
 | **Subject authority** | Tenant ownership, tenant isolation, cross-tenant boundaries |
 | **Does not own** | Product scope, roles/permissions, data entities, schema conventions, API contracts (see §2.2) |
@@ -21,19 +21,18 @@
 
 ## 1. Evidence Base and Verification Record
 
-This document was written against what actually exists, not against what other documents say should exist.
+The new Syncora repository contains the monorepo foundation, the approved product references, and six architecture drafts. Implementation and approval status are recorded separately below.
 
 | Source | Status | Used for |
 |---|---|---|
 | `SCOPE-AND-BOUNDARIES.md` | **Inspected** | Confirmed modules, exclusions, Super Admin/Institution Admin boundaries, billing-agnostic principle, architecture boundaries, open product decisions |
 | `ROLE-PERMISSION-MATRIX.md` | **Inspected** | System roles, scope levels, institutional models, delegation, cross-institution rules, audit/retention expectations |
-| `MULTI-TENANCY.md` | **Did not exist before this task** (searched the file system; no match) | — |
-| `AUTH-AND-AUTHORIZATION.md` | **Not available — could not be verified** | Referenced only as a dependency |
-| `SYSTEM-ARCHITECTURE.md` | **Not available — could not be verified** | Referenced only as a dependency |
-| `DATA-MODEL.md` | **Not available — could not be verified** | Entity examples here are illustrative only |
-| `SCHEMA-CONVENTIONS.md` | **Not available — could not be verified** | — |
-| `API-CONVENTIONS.md` | **Not available — could not be verified** | — |
-| Prisma schema, migrations, auth code, guards, repositories, Redis/queue config, storage config, audit implementation, ADRs | **None found — no repository or source tree exists** | Consistent with the project's stated greenfield status (nothing is built yet) |
+| [AUTH-AND-AUTHORIZATION.md](AUTH-AND-AUTHORIZATION.md) | **Draft** | Identity, session lifecycle and scoped access checks |
+| [SYSTEM-ARCHITECTURE.md](SYSTEM-ARCHITECTURE.md) | **Draft** | Next.js and NestJS application boundaries, infrastructure and domain workflows |
+| [DATA-MODEL.md](DATA-MODEL.md) | **Draft** | Logical entities, ownership and relationships. The examples in this document remain illustrative. |
+| [SCHEMA-CONVENTIONS.md](SCHEMA-CONVENTIONS.md) | **Draft** | Physical identifiers, tenant constraints, indexes and migrations |
+| [API-CONVENTIONS.md](API-CONVENTIONS.md) | **Draft** | REST routes, validation, error contracts and scoped responses |
+| Prisma schema, migrations, auth code, guards, repositories, Redis/queue config, storage config, audit implementation, ADRs | **Absent from this foundation** | The design drafts do not attest to implementation in the new repository |
 
 Consequences:
 
@@ -55,12 +54,12 @@ Define precisely what a tenant is in Syncora, how every request is bound to exac
 |---|---|---|
 | `SCOPE-AND-BOUNDARIES.md` | Product scope, confirmed modules, exclusions, product decisions | This document supports that scope and may not expand it |
 | `ROLE-PERMISSION-MATRIX.md` | System roles, permissions, scope levels, designations, delegation | This document defines the *tenant boundary inside which* those rules operate; it does not redefine them |
-| `AUTH-AND-AUTHORIZATION.md` | Authentication and authorization mechanics (tokens, sessions, guards) | Must implement the tenant-binding rules in §8–§10; **does not yet exist** |
+| [AUTH-AND-AUTHORIZATION.md](AUTH-AND-AUTHORIZATION.md) | Authentication and authorization mechanics (tokens, sessions, guards) | Draft for review against the tenant-binding rules in §8–§10 |
 | `MULTI-TENANCY.md` | Tenant ownership, isolation, cross-tenant boundaries | This document |
-| `DATA-MODEL.md` | Canonical logical entities | Must adopt the ownership classification in §6; **does not yet exist** |
-| `SCHEMA-CONVENTIONS.md` | Physical naming and constraint conventions | Must adopt §13 constraint rules; **does not yet exist** |
-| `SYSTEM-ARCHITECTURE.md` | Application architecture and technology | Must reflect §13 and §8.3; **does not yet exist** |
-| `API-CONVENTIONS.md` | API contracts and error conventions | Must reflect §14; **does not yet exist** |
+| [DATA-MODEL.md](DATA-MODEL.md) | Logical entities and ownership | Draft for review against the ownership classification in §6 |
+| [SCHEMA-CONVENTIONS.md](SCHEMA-CONVENTIONS.md) | Physical naming and constraint conventions | Draft for review against the constraints in §13 |
+| [SYSTEM-ARCHITECTURE.md](SYSTEM-ARCHITECTURE.md) | Application architecture and technology | Draft for review against the NestJS request lifecycle in §8.3 and the data boundary in §13 |
+| [API-CONVENTIONS.md](API-CONVENTIONS.md) | API contracts and error conventions | Draft for review against the API isolation rules in §14 |
 
 ### 2.3 Conflict handling
 
@@ -213,7 +212,7 @@ Three decisions are evaluated in full below. **None is converted to a confirmed 
 
 Not every table gets `organization_id` by reflex. A table gets it because the domain says the row belongs to one institution (or because RLS/composite FKs require the denormalized column on child rows — §13). Global reference tables and platform-owned tables do not.
 
-### 6.2 Preliminary application to confirmed modules *(illustrative; `DATA-MODEL.md` is the authority and does not yet exist)*
+### 6.2 Preliminary application to confirmed modules *(illustrative; final ownership is pending review of [the data model draft](DATA-MODEL.md))*
 
 | Area (modules per `SCOPE-AND-BOUNDARIES.md`) | Classification |
 |---|---|
@@ -277,7 +276,7 @@ All five share the same tenant machinery. Institution-specific authorization log
 | Active organization selection | Chooses among memberships | Allowed only as a *request to be validated* |
 | JWT claims | Carry the validated active context between requests | Allowed as a **binding hint re-validated server-side**, not as sole authority |
 | Subdomain / custom domain | Branding and routing hint (`university-a.syncora.com`) | **DEFERRED / RECOMMENDED later**; a hint only, validated against membership |
-| Common app domain + post-login selection | Works for the Next.js web application | **RECOMMENDED** default (the same app serves every institution) |
+| Common app domain + post-login selection | Works for the Next.js App Router web application | **RECOMMENDED** default (the same app serves every institution) |
 | Request header / URL / query / body organization ID | Convenience for the client | **Never** authoritative |
 
 ### 8.2 Hard rules (CONFIRMED in principle: server-side enforcement, `SCOPE-AND-BOUNDARIES.md`)
@@ -286,9 +285,11 @@ Never trust a client-supplied organization identifier independently. None of the
 
 ### 8.3 Request lifecycle and where each step lives in NestJS
 
+The Next.js App Router application in `apps/web` consumes the NestJS REST API in `apps/api`. This lifecycle applies to protected API operations regardless of whether the request originates in the browser or during Next.js server rendering. NestJS and its data-access layer enforce authorization and tenant isolation.
+
 1. Receive request → **middleware** creates an empty request-scoped context store (see below).
 2. Authenticate → **authentication guard** (mechanics: `AUTH-AND-AUTHORIZATION.md`).
-3. Resolve the requested/active organization (from the token's membership binding; a switch endpoint is the only place a client names an organization).
+3. Resolve the active organization from the validated session or token binding. If organization switching is approved, validate the requested organization against the authenticated membership in the switch operation.
 4. Verify the organization exists and its **lifecycle state** permits the operation (§16).
 5. Verify the user has an **active membership** in that organization.
 6. Resolve role assignments **for that membership**.
@@ -427,7 +428,7 @@ Rules: a default is a *fallback value*, never an authorization grant; an unset t
 
 ## 13. Database Multi-Tenancy Implementation (assuming ADG-2 Option A is approved)
 
-### 13.1 Conceptual relational examples *(illustrative — validate against `DATA-MODEL.md`, which does not yet exist)*
+### 13.1 Conceptual relational examples *(illustrative — reconcile with the [data model draft](DATA-MODEL.md) before approval)*
 
 ```
 organizations                 id, name, status                           -- the tenant root
@@ -744,7 +745,7 @@ Tests must be **automated and run in CI; production authorization of tenant-isol
 | **MT-D09** | Tenant lifecycle states, suspension semantics, retention | Suspend/offboard exist; retention OPEN in RBAC doc | See §16 | Fail-closed suspension | **OPEN** | Product Owner | MT-D14 | No |
 | **MT-D10** | Provisioning process & required initial config | Super Admin creates; onboarding verified | See §16.2 | As §16.2 | **OPEN** | Product Owner | MT-D09 | No |
 | **MT-D11** | Tenant-level export & restoration | Not in confirmed scope | Build later / manual process | Do not promise; decide before onboarding real institutions | **DEFERRED** (needs decision) | Product Owner | MT-D09 | No |
-| **MT-D12** | Final ownership classification per entity | `DATA-MODEL.md` missing | Per §6.2 | Adopt §6.2 as input | **BLOCKED** on `DATA-MODEL.md` | Architecture | DATA-MODEL.md | **Yes** |
+| **MT-D12** | Final ownership classification per entity | Logical model is in draft | Per §6.2 | Use §6.2 as input to the model review | **BLOCKED** pending final ownership decisions in `DATA-MODEL.md` | Architecture | DATA-MODEL.md | **Yes** |
 | **MT-D13** | Job tenant-context contract | Redis queues stated; no contract | §17 | §17 | **RECOMMENDED** | Architecture | MT-D05 | No |
 | **MT-D14** | Suspension effect on auth/sessions/pending jobs | None | §16, §8.4 | Per-request status check; fail closed | **RECOMMENDED** | Architecture | MT-D09 | No |
 | **MT-D15** | Storage provider and isolation implementation | No provider confirmed | Provider-neutral controls in §18 | Choose provider, apply §18 | **OPEN** | Architecture | — | No |
@@ -776,20 +777,20 @@ Tests must be **automated and run in CI; production authorization of tenant-isol
 | **C-01** | `ROLE-PERMISSION-MATRIX.md` §6, §5.3 vs this document | Scope levels include both **College** and **Institution** plus **Parent University/Affiliation**; Institution Admin "scoped to College" in Model C. Compatible with *either* tenant model | Under ADG-1 = A, "College" scope = the college's own Institution scope and "Parent University/Affiliation" is grant-mediated, not tenant-crossing; under B, "College" is a unit scope needing in-tenant isolation tests | Product Owner (ADG-1), then RBAC doc owner |
 | **C-02** | `ROLE-PERMISSION-MATRIX.md` §12.2/§13 | Examination Admin and University-level actors may hold Parent-University scope for university-set exams | Requires an explicit cross-tenant grant mechanism if ADG-1 = A; the matrix currently reads as an ordinary scope | RBAC doc owner after ADG-1 |
 | **C-03** | `ROLE-PERMISSION-MATRIX.md` §12.1 (Super Admin = "F" on User Management) vs `SCOPE-AND-BOUNDARIES.md` (Super Admin manages Institution Admin accounts only; not individual Student/Faculty accounts) | "F, platform-level" could be read as visibility into all users' account data across tenants | This document interprets it as platform-account level (Institution Admin accounts), consistent with the scope document; wording should be tightened | RBAC doc owner |
-| **C-04** | All five dependent documents | `AUTH-AND-AUTHORIZATION.md`, `SYSTEM-ARCHITECTURE.md`, `DATA-MODEL.md`, `SCHEMA-CONVENTIONS.md`, `API-CONVENTIONS.md` do not exist | Several rules here have no home yet (token binding, composite-key convention, route-governance, error uniformity) | Engineering Manager (sequence in §27) |
+| **C-04** | All five companion drafts in §2.2 | Drafts now cover token binding, organizational ownership, composite keys, application boundaries, and API conventions | Cross-document review and approval remain pending. Reconcile contracts and open decisions before implementation. | Engineering Manager (sequence in §27) |
 | **C-05** | `SCOPE-AND-BOUNDARIES.md` vs the brief | The scope document never mentions Supabase; the brief states it as established direction | Hosting-specific controls (§13.5) are unverified | Product Owner to confirm |
 | **C-06** | `SCOPE-AND-BOUNDARIES.md` (Leave Management data strictly institution-scoped) vs ADG-1 = A | A person may hold a leave record at a college and a role at the university | Under A, leave data never crosses tenants; any parent view must be an explicit aggregate grant | Product Owner |
 
-**Required changes in other documents (to report, not apply):** RBAC doc — clarify College / Parent-University scope semantics after ADG-1 (C-01, C-02) and tighten the Super Admin User Management wording (C-03). `SCOPE-AND-BOUNDARIES.md` — if ADG-1/ADG-3 are approved, record them (it already points to this file for tenant isolation) and add the Supabase hosting direction if confirmed. The remaining documents must be created from the decisions in §26.1.
+**Required changes in other documents (to report, not apply):** RBAC doc — clarify College / Parent-University scope semantics after ADG-1 (C-01, C-02) and tighten the Super Admin User Management wording (C-03). `SCOPE-AND-BOUNDARIES.md` — if ADG-1/ADG-3 are approved, record them (it already points to this file for tenant isolation) and add the Supabase hosting direction if confirmed. Review the companion drafts against the decisions in §26.1 as those decisions are resolved.
 
 ---
 
 ## 27. Required Sequence and Approval Gate
 
-1. **Create and review `MULTI-TENANCY.md`** — this document (status: draft, delivered for review).
+1. **Review this multi-tenancy draft and the five companion drafts** listed in §2.2.
 2. **Resolve critical open decisions** — at minimum MT-D01, MT-D02, MT-D03 (or an explicit decision to defer RLS), MT-D04, MT-D07, MT-D12, MT-D17, MT-D21.
 3. **Align `DATA-MODEL.md` and `SCHEMA-CONVENTIONS.md`** with §6, §13.
-4. **Align `AUTH-AND-AUTHORIZATION.md` and `API-CONVENTIONS.md`** with §8–§10, §14.
+4. **Align `AUTH-AND-AUTHORIZATION.md` and `API-CONVENTIONS.md`** with §8–§10 and §14. Review `SYSTEM-ARCHITECTURE.md` against the application and data-access boundaries in §8.3 and §13.
 5. **Obtain architecture approval before implementing tenant isolation.**
 
 No application code, Prisma schema, migrations, APIs, or authentication behavior should be created or changed before step 5. This document describes none of them as existing.
@@ -800,8 +801,8 @@ No application code, Prisma schema, migrations, APIs, or authentication behavior
 
 | Check | Result |
 |---|---|
-| `MULTI-TENANCY.md` did not pre-exist | Verified by file-system search |
-| Only inspected documents are cited as evidence | Yes — two inspected; five reported as unavailable |
+| Architecture document status | This draft and its five companion drafts are present for review |
+| Sources and approval status | The product references and companion drafts are identified in §1 and §2.2 |
 | `organization_id` used consistently as the canonical tenant identifier | Yes; no `tenant_id` introduced |
 | Tenant ownership, hierarchy, affiliation, oversight, delegation, data-sharing kept distinct | Yes (§7.2) |
 | Affiliated-college decision not invented | Yes — ADG-1 is RECOMMENDED/OPEN |
