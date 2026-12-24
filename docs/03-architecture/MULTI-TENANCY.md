@@ -277,7 +277,7 @@ All five share the same tenant machinery. Institution-specific authorization log
 | Active organization selection | Chooses among memberships | Allowed only as a *request to be validated* |
 | JWT claims | Carry the validated active context between requests | Allowed as a **binding hint re-validated server-side**, not as sole authority |
 | Subdomain / custom domain | Branding and routing hint (`university-a.syncora.com`) | **DEFERRED / RECOMMENDED later**; a hint only, validated against membership |
-| Common app domain + post-login selection | Works for the Flutter mobile and web clients | **RECOMMENDED** default (the same app serves every institution) |
+| Common app domain + post-login selection | Works for the Next.js web application | **RECOMMENDED** default (the same app serves every institution) |
 | Request header / URL / query / body organization ID | Convenience for the client | **Never** authoritative |
 
 ### 8.2 Hard rules (CONFIRMED in principle: server-side enforcement, `SCOPE-AND-BOUNDARIES.md`)
@@ -764,7 +764,7 @@ Tests must be **automated and run in CI; production authorization of tenant-isol
 | Super Admin: platform scope, no automatic access to institution-internal records; support access must be audited and time-boxed | `SCOPE-AND-BOUNDARIES.md`; `ROLE-PERMISSION-MATRIX.md` §17 |
 | Institution Admin is confined to its own institution | Both documents |
 | Designations/titles are not system roles; HOD is an additional responsibility | Both documents |
-| Modular monolith; NestJS + Prisma + PostgreSQL; Flutter; Redis + FCM + email for notifications | `SCOPE-AND-BOUNDARIES.md` (Architectural Boundaries); project overview |
+| Modular monolith; NestJS + Prisma + PostgreSQL; Next.js App Router (React + TypeScript) over REST; Redis + FCM + email for notifications | `SCOPE-AND-BOUNDARIES.md` (Architectural Boundaries); project overview |
 | Supabase-hosted PostgreSQL | Task brief only (not corroborated by the two inspected documents) |
 | Billing-agnostic core entities; no plan-based authorization | `SCOPE-AND-BOUNDARIES.md` (Billing & Commercial Model) |
 | AI exclusion (verbatim in §3.1) | `SCOPE-AND-BOUNDARIES.md` (AI Boundary) |

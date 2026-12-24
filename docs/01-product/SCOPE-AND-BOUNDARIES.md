@@ -604,7 +604,7 @@ This must **not** be implemented as `Designation → unrestricted access` in any
 
 ## Architectural Boundaries
 
-**Required Architecture Characteristics:** modular architecture (one backend module per domain, one repository/service pattern reused across all of them), structured relational data, clear domain boundaries, role-based access enforced server-side, institution-level tenant isolation enforced at the repository layer, clear API/service contracts between frontend and backend, an extensible-but-not-over-engineered design (confirmed: Flutter → REST → NestJS + Prisma + PostgreSQL, modular monolith).
+**Required Architecture Characteristics:** modular architecture (one backend module per domain, one repository/service pattern reused across all of them), structured relational data, clear domain boundaries, role-based access enforced server-side, institution-level tenant isolation enforced at the repository layer, clear API/service contracts between frontend and backend, an extensible-but-not-over-engineered design (confirmed: Next.js App Router (React + TypeScript) → REST → NestJS + Prisma + PostgreSQL, modular monolith).
 
 **Explicitly Avoid:** premature microservices decomposition, AI infrastructure of any kind (Section 11), vector databases, agent frameworks, unused "future-proofing" infrastructure, over-engineering for hypothetical scale or hypothetical features that aren't in this document.
 

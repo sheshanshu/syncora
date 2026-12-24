@@ -19,7 +19,7 @@ This repository contains the monorepo foundation. Application development is pen
 | API | NestJS, TypeScript, REST, OpenAPI/Swagger, Prisma, PostgreSQL, Redis |
 | Repository and infrastructure | Git, GitHub, pnpm, Docker, Nginx |
 
-Next.js is the frontend baseline for this foundation. The [architecture index](docs/03-architecture/README.md) identifies older Flutter references in the preserved source documents.
+See the [architecture index](docs/03-architecture/README.md) for the web and API boundaries.
 
 ## Repository layout
 
