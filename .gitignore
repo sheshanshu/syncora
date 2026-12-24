@@ -1,0 +1,60 @@
+# Dependencies and package manager caches
+node_modules/
+.pnpm-store/
+
+# Build outputs, caches, and test reports
+.next/
+out/
+dist/
+build/
+coverage/
+.cache/
+*.tsbuildinfo
+.vercel/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+.envrc.local
+.npmrc.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_ed25519
+credentials.local.json
+secrets.local/
+
+# Generated Prisma clients and local databases
+.prisma/
+**/prisma/generated/
+**/generated/prisma/
+**/prisma/*.db
+**/prisma/*.db-*
+
+# Logs and temporary files
+logs/
+*.log
+*.pid
+*.tmp
+*.swp
+tmp/
+
+# Local container overrides and volumes
+compose.local.yml
+compose.local.yaml
+docker-compose.local.yml
+docker-compose.local.yaml
+.docker-data/
+
+# IDE and operating system files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+Desktop.ini
