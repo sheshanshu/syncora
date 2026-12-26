@@ -1,36 +1,54 @@
 # Syncora authentication and authorization
 
-**Draft for architecture review.** Follow [Scope and Boundaries](../01-product/SCOPE-AND-BOUNDARIES.md) and the [Role & Permission Matrix](../01-product/ROLE-PERMISSION-MATRIX.md) for all role grants, action permissions and boundaries.
+**Draft for architecture review.** Defines backend access boundaries for the Next.js web app and NestJS API. [Scope](../01-product/SCOPE-AND-BOUNDARIES.md) and the [permission matrix](../01-product/ROLE-PERMISSION-MATRIX.md) own product grants.
 
-## Identity and session lifecycle
+## Identity, membership and lifecycle
 
-Institution onboarding and account provision follow the approved platform and institution workflows. The local prototype's `src/access.ts` and `src/institutions.ts` demonstrate invitation-based activation, login, refresh and logout. The prototype binds access to a revocable server-side session, stores refresh and invitation token digests, and checks account and institution activity. These are useful mechanics to evaluate for the Next.js browser client. The prototype's bearer-token transport, account uniqueness, token lifetimes and credential implementation do not establish production defaults.
+Authentication establishes the global user identity. Authorization evaluates whether the verified principal may perform a specific action on a resource. An organization membership links the identity to an organization and carries status. Role assignments, permissions, scope and delegations are evaluated for that membership. The conceptual separation applies regardless of the launch cardinality and persistence choices in D-03. Login identifier uniqueness, identity linking and any switch workflow require approval.
 
-Proposed browser integration uses a same-origin request path and server-managed session credentials in Secure, HttpOnly cookies. Evaluate the cookie attributes, CSRF protections for state-changing requests, expiry and renewal behavior, and session binding before adopting this approach. Keep secrets and reusable credentials out of client state, shared caches, URLs and logs. Use vetted libraries and keep credential verification, session invalidation and security-sensitive audit records on the server. Present generic authentication failures and rate-limit abuse-sensitive operations.
+A proposed lifecycle distinguishes invited, active, suspended and revoked memberships. Onboarding and invitation issuance follow the approved platform and institution authority. Invitations, if used, are scoped, single-use, expiring and audited. Revocation or suspension disables affected access without relying on natural session expiry. Changes in an organization do not confer access elsewhere. Platform identity and institutional context are separately authorized.
 
-If the approved design uses refresh rotation, make renewal atomic, handle simultaneous refresh attempts, and define replay and revocation behavior. For invitation activation, verify the invited account and organization, enforce expiry and single use, and commit activation with its audit event. Authoritative account, membership and organization state determines whether a request can proceed.
+## Designations, responsibilities and grants
 
-## Authorization on every protected operation
+The confirmed roles are Student, Faculty, Institution Admin and Super Admin. An institution can configure academic, leadership, administrative and support titles. Assign titles and additional responsibilities independently from roles and permissions, at the organization membership boundary. An Institution Admin can manage assignments in their institution. The design should permit concurrent titles where policy allows. A designation is an institution-defined title. A responsibility is an operational duty, such as Examination Coordinator. Their assignments have separate histories and may be active in different units or periods. Their [conceptual lifecycle](DATA-MODEL.md#designation-and-responsibility-assignment-lifecycle) is pending D-11. Titles and responsibilities have no automatic authorization effect. See [designation ADR](../05-decisions/ADR-013-DESIGNATION-AND-STRUCTURE.md).
 
-1. Authenticate the request and resolve the active principal and session.
-2. For tenant-bound operations, establish a validated organization context from the authoritative account or membership relationship. A slug, URL, header or body field is a requested context and has no authority by itself.
-3. Verify that the active system role has the requested module/action permission. Apply its scope, organizational relationships and any explicitly assigned delegated authority.
-4. Resolve the resource inside that scope. Check ownership, assignment and domain state where the action depends on them. Repeat scope enforcement in the data-access layer for reads, lists, exports and writes.
-5. Deny if a required fact is missing, the grant is invalid, or the resource falls outside scope. Record required audit events without exposing private content.
+Permissions express actions. Scope bounds those actions to self, assigned resources, a unit, an institution, or an explicitly authorized relationship. Resource ownership, teaching or mentor assignments, and workflow state matter independently of role. Delegation is an explicit, recorded, scoped grant with revocation and approved sub-delegation rules. No delegation permits approving one's own request.
 
-NestJS guards can establish authenticated context and route-level eligibility. Services and repositories enforce resource-level access and workflow state. Next.js may use permissions to display navigation and controls. Server-side API checks remain authoritative.
+Affiliation and membership elsewhere confer no access. For an approved cross-organization operation, check the current receiving actor, the owning organization, action, resource, grant validity, and both sides’ policy. Platform support access is a time-boxed, approved and audited exception with no standing institutional content grant. Super Admin manages platform settings, institution accounts and their lifecycle, and Institution Admin accounts. Tenant operations belong to the applicable institution role. See [multi-tenancy](MULTI-TENANCY.md) and [grant ADR](../05-decisions/ADR-008-CROSS-ORGANIZATION-AUTHORIZATION.md).
 
-## Role boundaries
+## Backend authorization sequence
 
-The currently confirmed active system roles are Student, Faculty, Institution Admin and Super Admin.
+Use this sequence for protected NestJS operations. Public entry points follow their explicitly documented contract.
 
-- **Student and Faculty** operate within the applicable self or assigned scope in the matrix. Students have no Leave Management access. Faculty leave access is self-scoped unless explicitly assigned approval or administrative authority applies.
-- **Institution Admin** operates within their own institution or applicable college scope. Institutional workflows still apply to administrative actions.
-- **Super Admin** operates at platform scope. Platform authority never implies standing access to institutional academic, personal or individual employee-leave records. Cross-institution access requires explicit approval and appropriate scoping. The detailed controlled support-access workflow remains a product decision.
-- **Titles and responsibilities** remain separate from roles, permissions, organizational scope and delegation. Assigning HOD or another title confers no automatic permission. Model specialized governance roles only as permitted by the approved product and matrix decisions. Parent and Staff/Management role representation remain unresolved.
+1. Authenticate the principal.
+2. Validate the current session or credential, including expiry and revocation.
+3. Resolve the active organization from the authoritative binding for a tenant operation. Resolve platform context separately.
+4. Validate membership, organization status and assignment state, or the approved platform authority for a platform operation.
+5. Confirm the route permits that context and distinguishes ordinary tenant, platform and explicitly granted operations.
+6. Resolve resource ownership through the permitted data-access boundary. For a grant route, establish the candidate target from reviewed grant metadata and constrain any lookup to that boundary. Load no target content before permission and grant checks pass.
+7. Evaluate the required resource action against approved roles and permissions.
+8. Evaluate organizational and delegated scope, ownership or assignment, and domain state. Check grantor authority and any restrictions that apply.
+9. For cross-organization operations, validate a current explicit grant against the actor, issuing and receiving organizations, purpose, resource, action and effective scope. Platform support has its own D-14 approval path.
+10. Execute only the authorized operation under the validated access context. Missing, invalid, expired or mismatched context fails closed.
+11. Record required audit events and return only the authorized response. Follow the [API concealment rules](API-CONVENTIONS.md#authentication-tenancy-and-cross-organization-access).
 
-## Tests and open decisions
+NestJS guards establish identity and context and check route eligibility. Services apply resource and workflow policy. Repositories enforce organizational constraints on reads, writes, exports and async operations. The web app reflects access in navigation and clears scoped state when context changes. Server enforcement applies equally to browser and server-rendered calls.
 
-Cover valid and denied actions for self, assigned and institution scopes, expired or revoked sessions, suspended organizations, stale assignments, explicit delegations, cross-institution reads and writes, and Super Admin visibility. Include list, export and background-job paths. Test invitations and session refresh under concurrency. The local `tests/milestone.e2e.cjs` and `tests/step3.e2e.cjs` show examples of scoped onboarding, separate dashboards, approval visibility and cross-tenant isolation. They do not validate the target implementation.
+## Sessions, revocation and security
 
-Confirm identity uniqueness and launch membership behavior, browser session transport, session lifetimes, and approved support-access mechanics before implementation. See [data model](DATA-MODEL.md) and [API conventions](API-CONVENTIONS.md).
+**Proposed, D-04:** Evaluate same-origin browser requests with secure, HttpOnly cookies carrying an opaque server-managed session reference. Compare with centrally validated token-based sessions and a managed identity provider. Provider, transport, exact proxy path, CSRF controls, lifetimes, rotation and renewal remain pending. Supabase Auth requires its own approval. The local prototype demonstrates invitation, revocable sessions and refresh behavior. Its bearer flow and validity periods are implementation evidence only.
+
+Before approving the session contract, establish logout, concurrent renewal, replay handling where relevant, context invalidation and safe credential storage. Keep session material out of URLs, logs and shared caches. Rate limit sensitive operations and use safe, non-enumerating responses. Log required security events with actor, organization or platform scope, action, outcome and correlation ID. Include role/designation changes, approval decisions, delegation, attempted and permitted cross-organization access, and session revocations where required. Restrict audit access to authorized scope.
+
+## Open decisions and verification
+
+| Implementation path | Prerequisites and approval boundary |
+| --- | --- |
+| Authentication and session | [D-03](../05-decisions/README.md#d-03) and [D-04](../05-decisions/README.md#d-04) govern identity, membership, provider, session binding, context validation, revocation and CSRF. Confirm the forwarding contract with D-15 before browser integration. |
+| Protected resource authorization | Confirm the role/action matrix and resource model. D-12 governs hierarchy-backed scope, D-19 governs repository enforcement and cache invalidation, and D-07 gates cross-organization grants. Delegation is explicitly scoped and audited. |
+| Designation and responsibility | D-11 governs assignment multiplicity, effective periods, lifecycle and UI. D-12 governs unit links. Neither decision is a universal login or session prerequisite. See the [assignment model](DATA-MODEL.md#designation-and-responsibility-assignment-lifecycle). |
+| Platform support and aggregates | D-14 gates support approval, time-limited scoped access, audit and aggregate disclosure. D-07 governs separate institutional grants and D-17 supplies lifecycle constraints. |
+
+Verify same-tenant allowed actions, cross-tenant denials, expired/revoked sessions, membership and organization suspension, grant expiry, concurrent invitation activation, and scope on exports and jobs. Test that assigning or removing titles has no automatic access effect. The local milestone and shared-workflow tests are examples. This repository contains no approved auth implementation.
+
+Related [API conventions](API-CONVENTIONS.md), [data model](DATA-MODEL.md), and [decision register](../05-decisions/README.md).

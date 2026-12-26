@@ -11,7 +11,7 @@ This repository contains the monorepo foundation. Application development is pen
 - Model centralized, decentralized, affiliated, autonomous, and hybrid institutions without assuming a fixed hierarchy.
 - Keep domain boundaries modular and route scope or permission changes through product review.
 
-## Planned stack
+## Confirmed technology stack
 
 | Area | Technologies |
 | --- | --- |
@@ -19,7 +19,7 @@ This repository contains the monorepo foundation. Application development is pen
 | API | NestJS, TypeScript, REST, OpenAPI/Swagger, Prisma, PostgreSQL, Redis |
 | Repository and infrastructure | Git, GitHub, pnpm, Docker, Nginx |
 
-See the [architecture index](docs/03-architecture/README.md) for the web and API boundaries.
+See the [architecture index](docs/03-architecture/README.md) for the web and API boundaries and the [decision register](docs/05-decisions/README.md) for approvals that gate implementation. PostgreSQL hosting, authentication, notification providers and exact Redis duties remain open.
 
 ## Repository layout
 

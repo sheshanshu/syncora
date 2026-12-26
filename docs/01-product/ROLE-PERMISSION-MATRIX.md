@@ -37,21 +37,20 @@ It is the authoritative reference for backend developers (guards, controllers, r
 
 ## 3. Designation vs. System Role
 
-This is the central architectural change in this document.
+The four confirmed active system roles are Student, Faculty, Institution Admin, and Super Admin. Specialized roles elsewhere in this document describe conditional capabilities and require explicit approval before activation.
 
 **Designation** is a human-facing job title or position, configurable per institution, with no inherent system meaning. **System Role** is the functional category the authorization engine actually evaluates.
 
-| Designation category | Example titles | Maps to System Role(s) |
-|---|---|---|
-| Governance / Executive | Chancellor, Vice Chancellor, Pro Vice Chancellor, President, Provost, Principal, Registrar | Institution Executive / Governance (Section 8.3) — specific permissions per Section 9, never inferred from title alone |
-| Academic Leadership | Dean, Director, Head of School, Head of Institute | **Academic Unit Head** (Section 8.5) |
-| Academic Leadership (departmental) | HOD, Head of Department, Department Chair, Program Head, Program Director, Coordinator | **Department Head** (Section 8.6) |
-| Academic Staff | Professor, Associate Professor, Assistant Professor, Lecturer, Teaching Assistant | **Faculty** (Section 8.11) |
-| Administrative / Support | HR Manager, Finance Officer, Examination Officer, Admissions Officer, Administrative Officer | HR Admin / Finance Admin / Examination Admin / Admissions Admin (Sections 8.7–8.10) |
-| Administrative / Support (facility) | Librarian, IT Administrator | Configurable/Institution-defined specialized admin — see Section 8's closing note; not a confirmed default system role in the current build (see `SCOPE-AND-BOUNDARIES.md` Future Roles) |
-| Student | Student (no designation variance) | **Student** (Section 8.12) |
+A **responsibility** is an assigned institutional duty. Examination Coordinator, Timetable Coordinator and Attendance Coordinator are examples. A label such as HOD can be recorded as a local title or an independently managed duty according to institutional policy. Neither confers roles, permissions, unit access, tenant access or administrative authority. System roles remain the approved authorization categories; permissions specify actions, scope bounds resources, and delegated authority is an explicit assignment with auditable validity and revocation. See the [assignment lifecycle](../03-architecture/DATA-MODEL.md#designation-and-responsibility-assignment-lifecycle).
 
-**The rule:** `Designation ≠ Permission` and `Designation ≠ System Role`. Two institutions using different titles ("Dean" vs. "Director") for the same functional responsibility must both map to the same System Role, and the same System Role's default permission set must never vary based on which title an institution happens to use for it. Institution Admin assigns a **Designation** (free text or institution-defined list) and, separately, a **System Role** to each user. Changing one must never require changing the other (this same principle now also governs Faculty designation/HOD handling — see `SCOPE-AND-BOUNDARIES.md`'s Faculty Designation & HOD decision, which this document's System Role model is fully consistent with: HOD is a Designation-adjacent **additional responsibility**, not a new System Role — it maps to **Department Head** scope being activated for that Faculty member, see Section 8.6).
+| Designation category | Illustrative institution-defined titles |
+| --- | --- |
+| Academic | Professor, Associate Professor, Assistant Professor, Lecturer, Senior Lecturer, Assistant Lecturer, Teaching Assistant, Research Professor, Visiting Professor |
+| Academic and institutional leadership | Head of Department (HOD), Dean, Director, Principal, Vice Principal, Academic Coordinator, Program Coordinator, Department Coordinator |
+| University administration | Chancellor, Pro-Chancellor, Vice Chancellor, Pro Vice Chancellor, Registrar, Deputy Registrar, Controller of Examinations, Finance Officer |
+| Non-academic and administrative | Accountant, Librarian, HR Manager, Administrative Officer, Office Superintendent, Lab Assistant, Technical Assistant, System Administrator |
+
+**The rule:** Institution Admin manages configurable titles and independently assigned responsibilities within their own institution. Keep those records separate from system-role assignments, scoped permissions, and delegation. Changing or ending a title or responsibility is audit-relevant and has no automatic access effect. A Professor may also hold HOD responsibility, and an Associate Professor may coordinate a program. Model concurrent designation assignments where institution policy permits, subject to approval of assignment rules. See [ADR-013](../05-decisions/ADR-013-DESIGNATION-AND-STRUCTURE.md).
 
 ---
 
@@ -84,7 +83,7 @@ Syncora's RBAC engine (Sections 6–11) is the same for all five models below �
 Institution → Central Administration (HR, Finance, Examination, Admissions, Academic Administration)
                     └── School → Dean/Director → Department → HOD → Faculty
 ```
-Central Administration (mapped to Institution Admin + specialized admin System Roles, Section 8.7–8.10) retains most management authority. Academic Unit Heads (Dean/Director) and Department Heads (HOD) may hold academic responsibilities without automatically receiving broad administrative permissions — their System Role's default scope is narrower than Institution Admin's, and any broadening requires explicit Delegation (Section 10).
+Centralized administration remains under explicitly assigned Institution Admin authority. If specialized roles are approved, their unit scope and delegations must be configured separately from Dean, Director, HOD and other titles.
 
 ### 5.2 Decentralized
 
@@ -102,7 +101,7 @@ University → University Administration
            → Affiliated College B → College Administration
            → Affiliated College C → College Administration
 ```
-Uses the **Parent University / Affiliation** scope level (Section 6). The University holds academic/regulatory authority at the Parent-University scope; each Affiliated College's Principal (mapped to Institution Admin System Role, scoped to that College, not the University) holds day-to-day operational authority at the College scope. Colleges are **not** modeled as Departments of the University — each Affiliated College is its own scoped unit with its own Institution-Admin-equivalent authority, connected upward only through the Parent University/Affiliation scope relationship, and colleges need not be structurally identical to one another.
+Uses the **Parent University / Affiliation** scope level (Section 6). Each college is a distinct scoped unit with its own approved college-level operating authority. A Principal can exercise Institution Admin authority only when separately assigned that role with the proper scope. Parent-university access requires explicit resource- and action-specific authorization. Whether a college is an independent tenant or an internal unit remains pending under [D-01](../05-decisions/README.md#open-decision-register).
 
 ### 5.4 Autonomous
 
@@ -110,7 +109,7 @@ Uses the **Parent University / Affiliation** scope level (Section 6). The Univer
 Institution → Central Administration (Academic Administration, Examination, HR, Finance, Admissions)
                     └── Departments → HOD → Faculty
 ```
-Broad internal control concentrated at Institution Admin + specialized admin System Roles, with no intermediate School/Institute layer required. This is functionally the same as Model A's Central Administration layer, without a delegated School/Dean layer beneath it.
+Institution Admin retains broad internal control for this model. Any specialized role requires approval and explicit assignment. No intermediate School/Institute layer is required.
 
 ### 5.5 Hybrid / Custom
 
@@ -119,13 +118,13 @@ Central Administration → HR (Centralized), Finance (Centralized), Examination 
                         → School A → Dean (Delegated) → HOD
                         → School B → Dean (Delegated) → HOD
 ```
-Some functions remain centralized (HR, Finance, Examination stay with Institution Admin / specialized admin System Roles at Institution scope) while others are delegated (academic administration delegated to School-level Academic Unit Heads). **The permission engine supports arbitrary per-function delegation within a single institution** — an institution is not forced to be uniformly centralized or uniformly decentralized. This is not a sixth fixed model; it is the general case, of which 5.1–5.4 are common configurations. Institutions are never limited to only these five named patterns — any combination of Scope + Delegation the engine supports is valid, even if it doesn't match a named pattern here.
+Some functions stay central and others can be delegated to approved scoped roles. Hybrid institutions may vary approved delegation by function. Scope and delegation are configured independently from titles.
 
 ---
 
 ## 6. Scope Model
 
-Every permission grant is evaluated at one of the following scope levels. A System Role's default Scope can be narrowed or widened only through explicit Delegation (Section 10), never inferred from Designation or hierarchy position.
+Every permission grant is evaluated at one of the following scope levels. Use explicitly assigned scope and reviewed delegation rules. Unit membership, a designation, parent-unit relationship or affiliation grants no automatic child-unit or external authority. See the [hierarchy lifecycle](../03-architecture/DATA-MODEL.md#organizational-hierarchy-lifecycle) and the [cross-organization grant contract](../03-architecture/MULTI-TENANCY.md#15-cross-tenant-access-and-affiliation).
 
 | Scope | Definition | Example |
 |---|---|---|
@@ -138,8 +137,8 @@ Every permission grant is evaluated at one of the following scope levels. A Syst
 | **Institute** | A specific Institute (equivalent to School, different naming) | Director — Review Academic Performance — Scope: Institute |
 | **College** | A specific Affiliated College (Model C) | Principal — Manage College Operations — Scope: College |
 | **Institution** | The entire tenant (`organization_id`) | Institution Admin — View Academic Performance — Scope: Institution |
-| **Parent University / Affiliation** | Spans a University and its Affiliated Colleges (Model C only) | University Registrar — Verify Examination Records — Scope: Parent University/Affiliation |
-| **Platform** | Across all tenants | Super Admin — Manage Institutions — Scope: Platform |
+| **Parent University / Affiliation** | Authorized relationship scope for the university and specified colleges. An explicit grant is required for cross-organization operations. | An examination verifier with an approved grant for specified records |
+| **Platform** | Platform administration and approved aggregate visibility | Super Admin — Manage institution accounts |
 
 ---
 
@@ -196,10 +195,10 @@ Beyond the action glossary, every permission grant in Section 12–15 is additio
 
 ## 8. Role Definitions (System Roles)
 
-Functional System Roles are independent of Designation (Section 3). Not every institution activates every System Role below — an Autonomous institution (Model D) may never populate Academic Unit Head at all, for instance.
+Functional System Roles are independent of Designation (Section 3). Only Sections 8.1, 8.2, 8.11, and 8.12 describe the four confirmed active roles. Sections 8.3–8.10 describe conditional role designs and confer no authority unless product approval and explicit assignment or delegation apply.
 
 ### 8.1 Super Admin
-- **Purpose:** Operate the Syncora platform — onboarding, platform configuration, monitoring, cross-institution administration.
+- **Purpose:** Operate the Syncora platform. Onboard, configure, suspend and offboard institution accounts, manage Institution Admin accounts, manage platform settings and view authorized platform aggregates. Institutional operational records have no standing access grant.
 - **Scope:** Platform.
 - **Delegation:** Cannot delegate platform-level authority to any institution-scoped role.
 
@@ -227,7 +226,7 @@ Functional System Roles are independent of Designation (Section 3). Not every in
 - **Delegation:** Can hold delegated authority from Institution Admin (e.g., approve School-level events, manage School-level timetable) if the institution configures it this way (Model B/C/E). Can, in turn, delegate a narrower subset to Department Heads within their unit, if the institution allows second-order delegation.
 
 ### 8.6 Department Head
-- **Purpose:** Functional role for HOD, Head of Department, Department Chair, Program Head/Director, Coordinator — leads a Department-level academic unit. This is the System Role that HOD (as an additional Faculty responsibility, per `SCOPE-AND-BOUNDARIES.md`) activates for that Faculty member.
+- **Purpose:** Conditional role design for departmental academic oversight. A designation or HOD responsibility does not activate this role or expand an existing Faculty assignment. Departmental access requires separately approved, explicitly scoped authority.
 - **Scope:** Department (own department only).
 - **Can (default, before any delegation):** View department faculty and students, review attendance, review academic performance, review faculty workload, view departmental reports, manage departmental academic activities (e.g., subject-to-faculty mapping within the department).
 - **Cannot (by default):** Approve faculty leave, assign faculty, or manage timetable **unless explicitly delegated** — none of these are automatic just from holding the Department Head role. Cannot access institution-wide management, HR, Finance, institution settings, user administration, or platform administration under any circumstance via this role.
@@ -257,7 +256,7 @@ Functional System Roles are independent of Designation (Section 3). Not every in
 **On Library Admin / Hostel Admin / Transport Admin / IT Admin:** these are **not** confirmed default System Roles in the current Syncora build — per `SCOPE-AND-BOUNDARIES.md`'s Future Roles section, Institution Admin retains this authority today (Librarian, Hostel Warden, Transport Manager remain flagged there as potential future roles). This document does not introduce them as active System Roles; if/when they're confirmed, they follow the same pattern as HR/Finance/Examination/Admissions Admin above — a specialized administrative System Role receiving delegated, module-scoped authority from Institution Admin.
 
 ### 8.11 Faculty
-- **Purpose:** Manages assigned teaching responsibilities and assigned students/classes. *(Unchanged from base model — see Section 12.1 for the full module-by-module breakdown.)* A Faculty user may additionally hold the **Department Head** System Role (activated via the HOD responsibility) without changing their Faculty designation or base permissions — see Section 3 and `SCOPE-AND-BOUNDARIES.md`.
+- **Purpose:** Manages assigned teaching responsibilities and assigned students/classes. Independent HOD or similar responsibilities may be recorded. Any additional departmental authority requires an explicit, approved access assignment.
 - **Scope:** Assigned (classes/subjects/sections/mentees).
 
 ### 8.12 Student
@@ -268,7 +267,7 @@ Functional System Roles are independent of Designation (Section 3). Not every in
 
 ## 9. University Governance Designations
 
-These are **Designations under the Institution Executive / Governance System Role (8.3)** — none of them carry automatic permissions. Every capability listed below must be **explicitly configured**, never inferred from the title.
+These configurable designations illustrate governance responsibilities. The capabilities below describe possible explicit assignments under approved scope, not grants conferred by holding a title.
 
 ### Chancellor
 **May be configured to have:** institution overview, governance dashboard, strategic reports, high-level academic reports, institutional performance visibility, major approvals, executive announcements.
@@ -284,13 +283,13 @@ Must support **multiple, distinct portfolios** — e.g., `Pro Vice Chancellor / 
 Typically configured with authority over academic records verification, examination administration oversight, and official institutional documentation — scope and exact permissions remain **Configurable / Institution-defined** (Section 7.3's `Cfg` code applies), not fixed by this document.
 
 ### Dean / Director
-Maps to **Academic Unit Head** (Section 8.5). Administrative powers beyond the unit-level defaults depend entirely on Delegation (Section 10) — a Dean at one institution may have significantly more authority than a Director at another, purely based on what's been delegated, not based on which title is used.
+Academic Unit Head capabilities require a separately approved role assignment and applicable delegation. Administrative powers depend on that explicit authority and its unit scope.
 
 ### Principal
-In Model C (Affiliated College), maps to **Institution Admin** System Role, scoped to that College rather than the parent University. In other models, "Principal" may be used as a Designation mapping to Institution Admin at the whole-institution scope — **Configurable / Institution-defined** which mapping applies.
+In Model C, a Principal may hold separately assigned Institution Admin authority scoped to the college. In other models, the same title may coexist with a different access assignment. The title itself confers no access.
 
 ### HOD
-Maps to **Department Head** (Section 8.6). See Section 8.6 for the full Can/Cannot boundary — administrative powers beyond department-level academic review depend entirely on Delegation, never on the title alone.
+HOD can be assigned or removed independently as a responsibility. Department-level visibility, review, and any administrative action require separately approved permissions and applicable scope.
 
 ---
 
@@ -374,7 +373,7 @@ Otherwise: **DENY**.
 
 **Student** — Purpose: consume their own academic life. Primary responsibilities: view schedule/attendance/results, submit assignments, raise requests (leave, mentor, hostel, transport, library), manage own profile, permitted messaging. Primary scope: **Own records only**. Restrictions: no Create/Edit/Delete/Approve on institutional data; no visibility into other students' data or administrative screens.
 
-**Faculty** — Purpose: manage academic delivery/evaluation for **assigned** classes/subjects/sections; mentor assigned students. Primary responsibilities: mark attendance, create/grade assignments and exams, publish results (where authorized), create scoped notices, mentor, first-level leave review. Primary scope: **Assigned scope**. Restrictions: cannot access unassigned students/classes/departments; cannot manage institution-wide configuration, fees, or user accounts.
+**Faculty** — Purpose: manage academic delivery/evaluation for assigned classes, subjects, and sections, and mentor assigned students. May enter results and review employee leave only where explicitly authorized. Institution Admin retains final result publication pending a product decision. Faculty cannot manage institution-wide configuration, fees, or user accounts.
 
 **Institution Admin** — Purpose: operate their institution end-to-end. Primary responsibilities: manage users, configure academic structure, manage/approve institution-level workflows, configure settings, generate reports, administer Library/Fees/Transport/Hostel, assign mentors. Primary scope: **Institution scope**. Restrictions: must not access another institution's data or receive platform-level permissions.
 
@@ -388,18 +387,18 @@ Otherwise: **DENY**.
 | Profile | O | O (+ A for assigned students' basic academic profile) | S | S (platform-admin profile only) |
 | Authentication | O | O | O | O |
 | Registration / Institutional Registration | N | N | S (register users into own institution) | F (onboard institutions) |
-| User Management | N | N | S | F (platform-level; institution-level delegated to Institution Admin) |
+| User Management | N | N | S (own institution) | S (Institution Admin accounts only) |
 | Institution Management | N | N | S (own institution config) | F (create/suspend/configure any institution) |
-| Organization Management | N | N | S | F |
+| Organization Management | N | N | S (own institution's operational configuration) | N (platform institution-account configuration is covered by Institution Management) |
 | Academic Structure | R (own) | R (assigned) | S | R (platform oversight only — **Requires Product Decision**) |
 | Calendar | R (own/institution events) | A + R (institution events) | S | R (platform-level events only, if any) |
 | Timetable / Smart Timetable | R (own) | A (assigned classes) | S | N |
 | Events | R | A (create for assigned scope, per approval) | S | N |
-| Tasks | O | A | S | N |
+| Tasks | N (Student inclusion pending) | A | S | N |
 | Attendance | R (own) | A (mark/edit for assigned classes, T+2 Rule — see `SCOPE-AND-BOUNDARIES.md`) | S (institution oversight, override per policy) | N |
 | Assignments | O (submit) + R (own) | A (create/grade for assigned classes) | S (oversight, not day-to-day grading) | N |
 | Exams | R (own schedule/results) | A (create/manage for assigned classes) | S | N |
-| Results | R (own) | A (publish for assigned classes, per policy) | S (institution oversight, override per policy) | N |
+| Results | R (own published results) | A (enter marks for assigned classes; direct publication pending) | S (final publication and audited post-publication corrections) | N |
 | Notices | R | A (create/publish for own scope) | S | S (platform-wide notices only) |
 | Notifications | O (manage own preferences) | O | S (institution-wide triggers) | S (platform-wide triggers) |
 | People (directory) | R (limited, own class/section) | A | S | S (institution list, not personal detail) |
@@ -412,14 +411,15 @@ Otherwise: **DENY**.
 | Hostel | O (apply) + R (own allocation) | N | S (manage allocation, approve requests, configure) | N |
 | Messages | O (within permitted boundaries) | O (within permitted boundaries) | S (oversight/moderation, per policy) | N (unless platform-level abuse investigation — **Requires Product Decision**) |
 | Mentor Connect | O (interact with assigned mentor) | A (interact with assigned mentees) | S (assign mentors, oversight) | N |
+| Leave Management | N | O (own requests, status, balance and history); review or approval only if explicitly authorized | S (own institution; administration and authorized workflow actions) | N (individual records); platform aggregates subject to reporting policy |
 
-*Full per-module detail (permission-by-action tables, Module Purpose, Scope Rules, Restrictions, Edge Cases) for every module above — Dashboard, Profile, Authentication, Registration, User Management, Institution Management/Organization Management, Academic Structure, Calendar, Timetable/Smart Timetable, Events, Tasks, Attendance, Assignments, Exams, Results, Notices, Notifications, People, Approvals, Reports, Settings, Library, Fees, Transport, Hostel, Messages, Mentor Connect — is preserved in full from the prior version of this document and remains in force unchanged. It is not reproduced a second time here to avoid duplication (per the restructuring instruction to avoid unnecessary duplication); the Module-Specific Permission Rules, Approval Workflow Matrix, Data Access Boundaries, Cross-Institution Security Rules, Ownership Rules, Delete/Retention Rules, Sensitive Permissions, and Audit Logging sections likewise carry forward unchanged and now live in Section 17.*
+Detailed action-level contracts for individual modules must be verified against this matrix and [scope](SCOPE-AND-BOUNDARIES.md) before implementation. A module row or reference to historical material is insufficient authority for an unspecified action. Escalate gaps as product decisions.
 
-> **Known follow-up (not part of this restructuring task):** the Leave Management module, confirmed standalone in `SCOPE-AND-BOUNDARIES.md`, does not yet have a corresponding row in this Base Configuration Matrix. This is a pre-existing cross-document gap, not something introduced by this update — it should be added in a dedicated follow-up pass so `ROLE-PERMISSION-MATRIX.md` and `SCOPE-AND-BOUNDARIES.md` stay fully synchronized.
+> **Leave Management:** Students have no access. Faculty can submit and view their own leave requests, balances and history where applicable. Institution Admin manages policies, types, records and reports in their institution and approves only where authorized by the workflow. Super Admin has no standing access to individual leave records. Staff/Management representation and the employee approval chain remain pending product approval.
 
 ### 12.2 Extended Matrix — Governance & Specialized System Roles (Representative Examples)
 
-This subsection applies **only where an institution's configuration (Section 5) activates these System Roles** — in a simple Autonomous institution (Model D), this entire subsection may be inert, with Institution Admin holding everything by default per Section 12.1.
+These examples describe conditional designs. Use an example only after the specialized role, the action, and its assignment are explicitly approved. Cross-organization actions additionally need an explicit grant.
 
 | Domain | System Role | Scope | Permission | Approval Authority | Delegation Authority | Notes |
 |---|---|---|---|---|---|---|
@@ -427,13 +427,13 @@ This subsection applies **only where an institution's configuration (Section 5) 
 | **Faculty Management** | Department Head | Department | View, Review (workload) | N (by default) | N | Assign/Manage requires explicit delegation from Institution Admin or Academic Unit Head |
 | **Employee/HR Management** | HR Admin | Institution | Manage (employment records) | N | N | Explicitly excludes academic-record modification |
 | **Attendance** | Department Head | Department | View, Review | N | N (by default) | Cannot mark/edit attendance directly — that remains Faculty's assigned-scope action per 12.1; Department Head's role here is oversight/review only |
-| **Leave** | Institution Executive / Governance | Institution or Parent University/Affiliation | View (aggregate/institutional reporting) | Cfg | Cfg | Individual leave approval remains with Faculty (first-level)/Institution Admin per `SCOPE-AND-BOUNDARIES.md`'s Leave Management decision — a Governance designation does not automatically insert itself into that approval chain |
+| **Leave** | Institution Executive / Governance (conditional) | Explicitly approved aggregate scope only | View (approved aggregates only) | N | N | Employee leave approval is a separate workflow pending D-13. Affiliation gives no leave access. |
 | **Academic Structure** | Academic Unit Head | School/Institute | View, Edit (unit-scoped structure, if delegated) | N | N (by default) | Institution Admin retains Create/Delete authority per 12.1 unless explicitly delegated |
 | **Departments/Schools/Institutes** | Academic Unit Head | School/Institute (own unit) | View, Manage (departments within own unit, if delegated) | N | Cfg (may sub-delegate to Department Head) | |
 | **Programs/Courses** | Academic Admin | Institution or School | Manage | N | N | |
 | **Subjects** | Department Head | Department | View, propose Edit (subject-to-faculty mapping) | N | N | Final Edit authority stays with Institution Admin/Academic Admin unless delegated |
 | **Timetable** | Academic Unit Head | School/Institute | Approve (unit-level timetable sign-off, if delegated) | Cfg | N | Institution Admin retains default authority per 12.1 |
-| **Examination** | Examination Admin | Institution (or Parent University/Affiliation) | Manage (scheduling, invigilation) | Cfg | N | In Model C, University-level Examination Admin may hold Parent-University scope for university-set exams at affiliated colleges |
+| **Examination** | Examination Admin (conditional) | Institution scope, or explicit grant when Parent University/Affiliation crosses organizations | Manage approved scheduling and invigilation actions | Cfg | N | University-set examinations require reviewed resource and action boundaries. |
 | **Admissions** | Admissions Admin | Institution | Manage | Cfg | N | |
 | **Fees** | Finance Admin | Institution | Manage (configure, verify, approve exceptions) | Cfg | N | Mirrors 12.1's Institution Admin row when this role is not separately activated |
 | **Library** | *(No dedicated System Role confirmed — see Section 8's closing note)* | — | — | — | — | Institution Admin retains this per 12.1 |
@@ -471,12 +471,12 @@ Cross-reference of which System Roles typically operate at which Scope level (Cf
 
 | Workflow | Submitted By | Reviewed By | Approved By | Rejected By | Final Authority | Delegation Authority |
 |---|---|---|---|---|---|---|
-| Student Leave Request | Student | Faculty (first-level) | Institution Admin (or Faculty, if delegated — **Requires Product Decision**) | Faculty or Institution Admin | Institution Admin | Cfg — Institution Admin may delegate final say to Department Head |
+| Employee Leave Request | Faculty; eligible Staff/Management once representation is approved | Explicitly authorized workflow participant | Explicitly authorized approver | Explicitly authorized approver | Approval routing and final authority pending product decision | Explicit, scoped delegation only where approved. Students are excluded. |
 | Hostel Application | Student | Institution Admin | Institution Admin | Institution Admin | Institution Admin | N (not typically delegated) |
 | Transport Route Request | Student | Institution Admin | Institution Admin | Institution Admin | Institution Admin | N |
 | Fee Exception / Waiver | Student (or Institution Admin) | Institution Admin | Institution Admin | Institution Admin | Institution Admin | Cfg — may delegate to Finance Admin |
 | Institutional Event Proposal | Faculty | Institution Admin | Institution Admin | Institution Admin | Institution Admin | Cfg — may delegate to Academic Unit Head for School-level events |
-| Timetable Change Proposal | Faculty | Institution Admin | Institution Admin | Institution Admin | Institution Admin — **Requires Product Decision** on whether Faculty can propose at all | Cfg — may delegate to Academic Unit Head |
+| Timetable Change Proposal (conditional) | Faculty proposal capability pending; Faculty has view-only access in the current boundary | Institution Admin if approved | Institution Admin if approved | Institution Admin if approved | Institution Admin | Any delegation requires explicit approval |
 | Institution Onboarding | Institution (external) | Super Admin | Super Admin | Super Admin | Super Admin | N (platform-level, never delegated) |
 | Result Post-Publish Correction | Faculty (flags issue) | Institution Admin | Institution Admin | Institution Admin | Institution Admin | N (integrity-sensitive, not delegated) |
 
@@ -498,13 +498,13 @@ For every major role: **Can** / **Cannot** / **Scope** / **Delegation**.
 
 **Pro Vice Chancellor** — *Can/Cannot:* entirely portfolio-dependent (Section 9) — no default Can/Cannot list applies uniformly. *Scope:* Cfg, per portfolio. *Delegation:* Cfg.
 
-**Dean / Director (Academic Unit Head)** — *Can (default):* unit-level (School/Institute) academic visibility and review. *Cannot (default):* institution-wide management, HR, Finance, settings, user administration, platform administration. *Scope:* School/Institute. *Delegation:* receives from Institution Admin; may sub-delegate to Department Head if institution allows.
+**Dean / Director** — configurable titles. Unit-level review requires a separate, approved Academic Unit Head assignment or scoped grant. Any sub-delegation follows the approved policy.
 
-**HOD (Department Head)** — *Can (default):* department-level academic visibility and review. *Cannot (default):* approve leave, assign faculty, or manage timetable unless delegated; no institution-wide or platform authority under any circumstance. *Scope:* Department. *Delegation:* receives from Institution Admin or Academic Unit Head; does not sub-delegate further by default.
+**HOD** — an independently assigned responsibility. Department-level visibility or actions require separately approved access. Any Department Head authority is limited to the explicitly assigned department and actions.
 
 **HR Admin** — *Can:* manage employees/HR processes. *Cannot:* modify academic records by default. *Scope:* Institution. *Delegation:* receives from Institution Admin.
 
-**Faculty** — *Can:* manage assigned teaching responsibilities and assigned students/classes (full detail in Section 12.1). *Cannot:* access unassigned scope; institution-wide configuration. *Scope:* Assigned. *Delegation:* does not delegate (no sub-roles beneath Faculty in the current model, aside from the Department Head activation via HOD responsibility, which is additive, not delegated-from-Faculty).
+**Faculty** — *Can:* manage assigned teaching responsibilities and assigned students/classes. *Cannot:* access unassigned scope or institution-wide configuration. *Scope:* Assigned or Self, depending on the action. *Delegation:* no default authority to delegate. HOD responsibility changes neither the Faculty role nor its permissions.
 
 **Student** — *Can:* act on own data (view, submit, request). *Scope:* Self. *Delegation:* none.
 
@@ -514,13 +514,13 @@ For every major role: **Can** / **Cannot** / **Scope** / **Delegation**.
 
 Concrete illustrations of how the same RBAC engine produces different real-world configurations — none of these are hard-coded; they are outcomes of Section 5's model choice plus Section 10's delegation configuration.
 
-**A small Autonomous college (Model D):** Institution Admin holds essentially all authority per Section 12.1. Academic Unit Head and specialized admin System Roles are never activated. HOD/Department Head exists only if the institution chooses to activate it for departmental academic review — otherwise Institution Admin handles departments directly.
+**A small Autonomous college (Model D):** Institution Admin retains the approved institution authority. HOD can be recorded as a responsibility. Departmental access outside base permissions still requires a separately approved assignment.
 
-**A large Centralized university (Model A):** Institution Admin retains HR/Finance/Examination/Admissions centrally (via the specialized admin System Roles, Section 8.7–8.10, all reporting up to Institution Admin's institution-wide configuration authority) while Academic Unit Heads (Deans) and Department Heads (HODs) hold narrow, explicitly delegated academic-review authority within their School/Department — consistent with Section 7's "Dean/HOD may have academic responsibilities but do not automatically receive broad administrative permissions."
+**A large Centralized university (Model A):** Institution Admin retains institution authority. If specialized roles are approved, the university may assign narrow School/Department review scopes separately from Dean or HOD titles.
 
 **A Decentralized university (Model B):** Institution Admin delegates substantially more — timetable sign-off, event approval, faculty workload review — to each School's Academic Unit Head, who may further sub-delegate a narrower slice to that School's Department Heads. Two Schools within the same institution can have different delegation configurations.
 
-**A University with Affiliated Colleges (Model C):** the University holds Parent-University-scoped authority (examination standards, degree-conferral academic policy); each Affiliated College's Principal holds Institution-Admin-equivalent authority scoped to that College only. College A and College B are not required to have identical internal structures — one might use Model A internally, another Model D — because each College's internal configuration is independent once scoped correctly.
+**A University with Affiliated Colleges (Model C):** the university’s authority over college resources must be explicitly scoped and granted when it crosses organizations. A college’s Institution Admin role and scope are assigned independently of its Principal designation.
 
 **A Hybrid institution (Model E):** HR/Finance/Examination remain centralized at Institution Admin, while academic administration is delegated per-School to Academic Unit Heads — demonstrating that centralization and delegation are chosen per-function, not institution-wide as a single switch.
 
@@ -623,9 +623,9 @@ See Section 11 — carried forward there as part of Resource-Level Authorization
 
 - [x] All four named institutional models (Sections 5.1–5.4) are supported, plus Hybrid/Custom (5.5).
 - [x] Designation and System Role are separated throughout (Section 3).
-- [x] Dean and Director both map to Academic Unit Head (Section 3, 8.5).
-- [x] Chancellor, Vice Chancellor, Pro Vice Chancellor (multi-portfolio), Registrar, Principal, HOD are all supported as Designations under Institution Executive/Governance or their respective System Roles (Section 9).
-- [x] HR is supported (Section 8.7).
+- [x] Dean and Director designations are independent of Academic Unit Head access.
+- [x] Governance, leadership and HOD titles can be recorded without activating roles.
+- [x] HR Admin is a conditional role design. HRMS and payroll remain outside current scope.
 - [x] Institution Admin, Faculty, and Student are preserved unchanged from the base model.
 - [x] Scope is independent from Designation (Section 6 vs. Section 3).
 - [x] Permissions are independent from Designation (Section 7 vs. Section 3).
@@ -635,11 +635,11 @@ See Section 11 — carried forward there as part of Resource-Level Authorization
 - [x] Centralized and Decentralized institutions use the same RBAC architecture (Section 5.1 vs. 5.2, same underlying Sections 6–11).
 - [x] Affiliated Colleges are represented without being treated as departments (Section 5.3, Section 6's Parent University/Affiliation scope).
 - [x] Autonomous institutions are represented (Section 5.4).
-- [x] Different organizational titles map to the same functional System Role (Section 3's table).
+- [x] The same approved functional role can be assigned independently of local title wording.
 - [x] Permission delegation is explicitly supported (Section 10).
 - [x] Resource-level authorization is defined (Section 11).
 - [x] The matrix does not hard-code any one university's hierarchy — Section 4's structure is explicitly configurable-depth, and Section 5.5 confirms institutions are not limited to the five named patterns.
 
 ---
 
-*This document should be treated as a living artifact — update it whenever a "Requires Product Decision" item is resolved, whenever a new institutional configuration reveals a gap in the Scope/Delegation model, and before any change to System Role responsibilities is implemented in code. The known open cross-document item (Leave Management's Base Matrix row, Section 12.1) should be addressed in a dedicated follow-up pass.*
+Product approval is required before changing access boundaries. Employee leave authorization details, specialized role activation and the other pending workflows are tracked in the [decision register](../05-decisions/README.md).
