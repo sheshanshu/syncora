@@ -1,0 +1,61 @@
+# P1 technical validation plan
+
+**Proposed evidence only.** No proof of concept, runtime test, environment provisioning or benchmark has been executed. Use only explicitly authorized disposable environments and synthetic fixtures if this plan is later approved. Before executing, record the exact candidate versions, topology, approved test boundaries, data and workload figures, success thresholds, reviewer and remediation rule. Retain sanitized evidence and permission scope; release no real institutional or credential data.
+
+Each validation record should include fixture IDs, action/context, expected and observed result, correlation, versions and deployment conditions, reviewer verdict and known limits. A failure holds the affected decision or requires explicit, documented deferral. Separate core application scoping evidence from optional RLS evidence.
+
+## V-01 · Prisma ownership and repository isolation
+
+- **Objective and question:** Can shared PostgreSQL and the proposed Prisma repository contract preserve ownership for all protected access shapes, with independent same-organization relational integrity?
+- **Minimal environment:** Disposable PostgreSQL with a candidate backend harness, approved runtime and separate migration roles, and synthetic records for university U and independent colleges A/B. Include same-looking resource identifiers, unit assignments, a valid bounded grant and stale or invalid contexts. Use a baseline without RLS to test repository enforcement independently.
+- **Scenarios:** Authorized reads/writes, nested related records, list/search/count/sort pagination, bounded joins, batches, deletion and transactions. Validate same-organization versus inconsistent composite references. Exercise reviewed raw data-access exceptions, approved grant reads only, explicit job contexts, role and membership changes, contextual cache behavior, migration/backfill and expected foreign records/exports.
+- **Expected behavior:** All paths enforce scope before data selection or changes; invalid or missing context fails closed; unauthorized joins, batch items and relationship writes cannot cross ownership. Reviewed raw/maintenance paths are separate and auditable. Migration validation detects ownership, constraint or orphan regressions. Counts and exports reflect authorized inputs only.
+- **Failure:** Any foreign row or count, mixed-tenant mutation, absent-context fallback, mismatched relation allowed, cached result reuse across scope, or inaccessible audit evidence.
+- **Evidence and approval dependency:** Sanitized query scope/transaction and access summaries, matrix of model/query coverage and reviewed exceptions, migration verification and workload observations. Supports D-19 and downstream D-15, under selected D-02 pending approval. This is required before protected repository use regardless of D-05.
+
+## V-02 · Membership binding, concurrent sessions and revocation
+
+- **Objective and question:** Can the proposed credential/forwarding design preserve one validated institutional context per request while one identity has several enabled memberships?
+- **Minimal environment:** Synthetic Next.js/NestJS test harness or equivalent contract harness, candidate session transport and clock, three enabled memberships with distinct scopes plus a separate platform context, two tabs/devices and a controllable response/job delay. Use test-only credentials.
+- **Scenarios:** Verified invitation and duplicate-link resolution; explicit context selection/switch; simultaneous A/B requests; stale response arrives after switch; renewed session while access changes; single and global logout; expiry; suspend/revoke A while B and U remain usable; role/delegation change; switch attempts to an inactive or unassigned membership; CSRF behavior where applicable; scoped cache and async revalidation.
+- **Expected behavior:** Every action retains its intended validated binding. Session state and stale response cannot retarget requests; old A authority and caches become unusable within agreed bounds; valid unrelated memberships remain usable. Global security revocation uses separately approved semantics. Browser/SSR paths receive the same server-side policy.
+- **Failure:** Wrong-organization mutation, cache mixing, unapproved identity link, prolonged access after revoke, unrelated context invalidation, or inconsistent auth/denial behavior.
+- **Evidence and approval dependency:** Correlated context and authorization outcomes, observed timing for revoke/renew/switch, independent tab/device results, and sanitized audit records. Supports D-04, D-15, D-17 and D-19 using selected D-03 pending formal approval. The provider and binding pattern must be reviewed before protected integration.
+
+## V-03 · Scoped authority, hierarchy and grants
+
+- **Objective and question:** Do approved roles and current membership, ownership, effective unit relationships, delegation, and cross-organization grants jointly restrict access?
+- **Minimal environment:** Synthetic two-college and university fixture with multi-campus units, assigned classes, employee leave, Professor/Department Head/Examination Coordinator records, temporary delegates and tested approval states.
+- **Scenarios:** Allowed/denied resource and action matrix per role; title or duty added/removed without changing roles; authorized and unauthorized delegation/re-delegation; deny self-approval; active/expired/revoked grant; wrong recipient, action, resource or actor; department move/split; membership and approver authority loss; affiliation termination; platform actor with independent institutional membership.
+- **Expected behavior:** Titles, affiliation and hierarchy alone grant nothing. Grants apply only to named context/action/resources. Ended authorities cannot be used again. Historical hierarchy and assignments remain explainable and current scope is explicitly reviewed. Learners never receive employee leave access or confidential payloads through timetable notices.
+- **Failure:** Implicit elevation, unauthorized reviewer approval, stale scope over newly moved units, unscoped cross-organization reads, or history rewrite.
+- **Evidence and approval dependency:** Signed-off expected action matrix, grant/assignment lifecycle traces and correlated audit with typed hierarchy before/after. Supports D-07, D-11, D-13, D-14 and D-19. Review eligible actors and supported operations before enabling their paths.
+
+## V-04 · PostgreSQL RLS, pooling and host compatibility
+
+- **Objective and question:** If adopted, does RLS add demonstrable database-level row isolation through the intended Prisma, pool and database roles without weakening application authority or operational recovery?
+- **Minimal environment:** Disposable candidate PostgreSQL/pool configuration and version, non-owner least-privilege runtime role, distinct migration/maintenance roles, two synthetic institutions, separate platform fixture, candidate transaction-scoped context and a worker.
+- **Scenarios:** A/B permitted own-row reads/writes; independent denials of unauthorized reads, updates and deletes; child/related reads and joins; missing worker context; multiple concurrent transactions and reused connections; rollback and cleanup; bounded platform/maintenance flows; distinct migration role and policy coverage; candidate frontend-independent data interface exposure; comparison with repository-only baseline.
+- **Expected behavior:** Context lives only in its approved execution boundary; no re-use on rollback or pooling; target runtime role cannot ignore the intended policy; privileged maintenance is separate; ordinary application scoping remains effective. Unadopted RLS is not part of the baseline.
+- **Failure:** Foreign rows, connection residue, role/path that can read without intended context, incompatible Prisma transactions, or variance in supported runtime/worker paths. Treat unacceptable latency or unsupported pool configuration as review failures, not proof of security.
+- **Evidence and approval dependency:** Role/grant and policy coverage inventory, command/transaction result matrix with sanitized isolation outcomes, pool/concurrency behavior, measured overhead against reviewer targets and documented limitations. Supports D-05, D-06 and D-19. ADR-006 requires proof before adoption; otherwise record explicit deferral and residual risk.
+
+## V-05 · REST concealment, support access and audit
+
+- **Objective and question:** Do the protected API, approved grant and platform-support contracts consistently conceal foreign records and produce attributable audit evidence?
+- **Minimal environment:** Synthetic university and colleges with public, tenant, granted and platform support test paths; one actor holding independent institutional/platform contexts; candidate case approval, expiry clock and audit stream. Synthetic summaries include small populations for disclosure review.
+- **Scenarios:** Missing credential, valid caller denied a safely acknowledged action, missing and foreign records, differing counts/batch/list shapes, nested resource and exports, explicit-grant use/expiry/revocation, platform support with absent/expired case, user switching between authority contexts, approved incident close, aggregate boundary and prior artifact rules.
+- **Expected behavior:** 401 when unauthenticated; 403 for authenticated denial when disclosure is safe; same safe 404 for missing and concealed foreign records. No counts or processing details identify concealed data. Only an active approved resource/action path operates. Support expiry ends new access. Audit has actor, context, purpose where applicable, outcome, grant/case and correlation without secrets or response payload content.
+- **Failure:** Revealing response difference, standing platform data access, stale grant or support approval use, unaudited authorized/denied events that policy requires, or aggregate disclosure outside approved rules.
+- **Evidence and approval dependency:** Response comparison, actor/scope audit and grant timeline, denied raw drill-down, and disclosure examples with defined reviewer thresholds. Supports D-07, D-14, D-15 and D-19. Do not enable exceptional paths before approval.
+
+## V-06 · Suspension, recovery and asynchronous effects
+
+- **Objective and question:** Can lifecycle changes and recovery contain access while preserving historical ownership and keeping unrelated tenants available?
+- **Minimal environment:** Disposable candidate database backup/restore target, synthetic lifecycle history, approved test job/cache/file stubs, three institution members, simulated revocation and representative tenant skew. Keep restores isolated from application traffic and provider delivery.
+- **Scenarios:** Suspend and reactivate under the proposed hold/fail rules; revoke membership mid-request/transaction; retire affiliation while grants/jobs are pending; deactivation and offboarding retention; invalidate caches and download authorization; repeat jobs and reconcile deliveries; restore an isolated backup and reconcile current sensitive grants/jobs before enabling access. Review candidate recovery time and data-loss observations.
+- **Expected behavior:** Suspended scope becomes unusable within the approved bounds, unrelated memberships continue, bulk/async paths do not use stale authority, replay is deliberate and verified, and no retirement transfers ownership. Restore preserves classified records and does not revive authorization. A full-system restore does not establish a tenant-specific restore capability.
+- **Failure:** Unexpected user-wide revocation, unauthorized in-flight commit relative to approved policy, duplicate or wrong-tenant delivery, stale link or grant after restore, rewritten ownership, or failure to meet agreed recovery targets.
+- **Evidence and approval dependency:** Measured timing of suspension and in-flight decisions, replay/deduplication audit, sanitized restore validation outcomes, retention/expiry checklist and operations sign-off. Supports D-06, D-14, D-17 and D-19; D-08/D-09/D-10 integrations are exercised only when relevant. Tenant-specific export/restore remains separately deferred.
+
+[Workshop](P1-DECISION-WORKSHOP.md) · [Decision dependency matrix](P1-DECISION-DEPENDENCY-MATRIX.md) · [Approvals and questions](P1-OPEN-QUESTIONS.md)

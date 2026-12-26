@@ -32,12 +32,12 @@ The new Syncora repository contains the monorepo foundation, the approved produc
 | [DATA-MODEL.md](DATA-MODEL.md) | **Draft** | Logical entities, ownership and relationships. The examples in this document remain illustrative. |
 | [SCHEMA-CONVENTIONS.md](SCHEMA-CONVENTIONS.md) | **Draft** | Physical identifiers, tenant constraints, indexes and migrations |
 | [API-CONVENTIONS.md](API-CONVENTIONS.md) | **Draft** | REST routes, validation, error contracts and scoped responses |
-| Prisma schema, migrations, auth code, guards, repositories, Redis/queue config, storage config, audit implementation, ADRs | **Absent from this foundation** | The design drafts do not attest to implementation in the new repository |
+| Prisma schema, migrations, auth code and infrastructure implementation | **Absent from this foundation** | Architecture drafts and decision records establish design status only |
 
 Consequences:
 
 1. Every statement about implementation in this document is a **design intent or recommendation**, never a description of existing code. No security control described here should be treated as already in place.
-2. **Supabase-hosted PostgreSQL** is taken from the task brief for this document. It is **not mentioned** in `SCOPE-AND-BOUNDARIES.md` or `ROLE-PERMISSION-MATRIX.md`, and no infrastructure configuration exists to corroborate it. It is treated as CONFIRMED direction per the brief, with its operational details marked for verification (§13.5).
+2. PostgreSQL and Prisma are confirmed. Supabase is a candidate managed PostgreSQL provider. Hosting is pending under D-06, and host-specific compatibility checks remain open under MT-D21.
 3. Supabase Auth is **not** assumed. Authentication mechanics belong to `AUTH-AND-AUTHORIZATION.md`.
 
 ---
@@ -102,10 +102,10 @@ Tenant architecture here introduces no AI tables, endpoints, vector columns, emb
 |---|---|---|
 | **Platform** | The whole Syncora application and infrastructure | A tenant |
 | **Tenant** | An independently isolated institutional customer environment | An organizational unit |
-| **Organization** | The canonical institutional entity. `organization_id` is the canonical tenant ownership identifier (CONFIRMED — `SCOPE-AND-BOUNDARIES.md`, *Purpose*, *Architectural Boundaries*). No competing `tenant_id` is introduced. | A department or school |
+| **Organization** | Tenant ownership uses `organization_id`. An institution is the education-domain description of an organization. Whether an affiliated college is a separate organization is pending. | Internal unit or affiliation |
 | **Organizational unit** | Internal structure inside a tenant: campus, school, institute, department, program, batch, section. **Not automatically a tenant.** | A tenant |
 | **Affiliated institution** | An institution linked to another through an explicitly configured affiliation relationship | A department of the parent |
-| **User identity** | The global identity of a person (credentials, contact identifier) | A membership |
+| **Global user identity** | A person’s account principal in Syncora. Login identifier uniqueness is an independent pending decision. | Membership or role assignment |
 | **Organization membership** | The explicit, status-bearing association of a user identity with one organization | A role assignment |
 | **Active tenant context** | The validated `(user, membership, organization)` under which one request is processed | A client-supplied organization ID |
 | **System role / designation / permission / scope / delegated authority** | As defined in `ROLE-PERMISSION-MATRIX.md` §3, §6, §7, §10 | Each other — never interchangeable |
@@ -120,7 +120,7 @@ Three decisions are evaluated in full below. **None is converted to a confirmed 
 
 **Classification: RECOMMENDED (Option A). Product decision: OPEN. Blocks schema implementation.**
 
-**What existing documents establish (CONFIRMED):** Affiliated Colleges must be representable *without being treated as departments*; each college is "its own scoped unit with its own Institution-Admin-equivalent authority," connected upward only through a Parent University/Affiliation relationship; colleges need not be structurally identical; a Principal may map to Institution Admin scoped to the college (`ROLE-PERMISSION-MATRIX.md` §5.3, §8.2, §9). **What they do not establish:** whether a college is a separate tenant (`organization_id`) or a unit inside the parent's tenant. Both are compatible with the wording; neither is decided.
+**Confirmed:** An affiliated college is distinct from a university department and requires its own scoped administration. A person holding the Principal designation acquires Institution Admin access only through a separate role assignment. Whether a college has a separate tenant key is pending D-01.
 
 | Dimension | **Option A — Independent tenant** (college has its own `organization_id`; affiliation is an explicit relationship) | **Option B — Unit under parent tenant** (college is an organizational unit in the university's `organization_id`) |
 |---|---|---|
@@ -152,7 +152,7 @@ Three decisions are evaluated in full below. **None is converted to a confirmed 
 
 **Classification:** shared discriminator column with server-side enforcement = **CONFIRMED in direction** (product docs require `organization_id` on tenant-scoped tables, enforced server-side and at the repository layer); **shared database + shared schema as the formal physical model = RECOMMENDED** (no ADR has evaluated the alternatives until now); **PostgreSQL RLS adoption = OPEN**; schema- or database-per-tenant = **DEFERRED** (not recommended now, not forbidden forever).
 
-**Constraints:** NestJS modular monolith; Prisma; PostgreSQL on Supabase hosting; Redis for jobs; one small team; all modules built in parallel (a uniform mechanism matters more than a clever one).
+**Constraints:** NestJS modular monolith, Prisma, PostgreSQL, small-team operations and parallel module development. Hosting and Redis responsibilities are separate pending decisions.
 
 | Dimension | **A — Shared DB, shared schema, `organization_id`** | **B — Shared DB, schema per tenant** | **C — Database per tenant** |
 |---|---|---|---|
@@ -160,7 +160,7 @@ Three decisions are evaluated in full below. **None is converted to a confirmed 
 | Prisma fit | **Native.** One schema, one client, one migration history | Poor. Prisma's multi-schema support targets a fixed, declared schema list, not schemas created per tenant at runtime; typically needs a client/connection per tenant or `search_path` juggling (verify against pinned version) | Poor-to-moderate. One client per tenant; migration orchestration across N databases |
 | Migrations | One migration applied once | Every migration applied N times; partial-failure states (tenant 37 failed) | Same, plus per-database orchestration |
 | Connection management | Single pool | Per-tenant `search_path` conflicts with pooled/transaction-mode connections | N pools or on-demand clients; connection explosion |
-| Supabase hosting | Natural | Possible but unnatural for dynamic schemas | A database is the unit of a Supabase project → many projects/cost/ops (verify plan limits) |
+| Managed PostgreSQL fit | Simplest operational footprint | Per-schema lifecycle and pooling review | Per-database routing, lifecycle and hosting cost review |
 | Operational overhead | Lowest | High | Highest |
 | Cost at many small institutions | Lowest | Moderate | Highest |
 | Cross-tenant analytics / platform aggregates | Simple (explicit, audited platform path) | Awkward (cross-schema) | Very awkward (federation) |
@@ -170,7 +170,7 @@ Three decisions are evaluated in full below. **None is converted to a confirmed 
 | Noisy neighbour | Shared; mitigate with per-tenant throttling (§24) | Shared | Isolated |
 | Failure mode | A missed filter leaks data | A wrong `search_path` leaks data | A wrong connection string leaks data |
 
-**Recommendation:** **Option A** for the current version, hardened with (i) a single enforced tenant-constrained data-access layer (§13.4), (ii) tenant-aware composite foreign keys (§13.2), and (iii) RLS as defense-in-depth **if** a time-boxed spike validates it against Prisma and the Supabase pooler (§13.3). Route *all* data access through one layer so that, if a very large or regulated institution later demands isolated storage, it can be moved without touching modules — but build no tenant-routing machinery now. Database-per-tenant is **not** adopted without a demonstrated requirement and explicit approval.
+**Proposed:** Option A with tenant-constrained data access, tenant-aware referential integrity, and RLS only after the proof of concept and adoption decision. Keep one data-access boundary across modules. Revisit physical isolation if a demonstrated requirement warrants it.
 
 **Consequences for other documents:** every tenant-owned table carries `organization_id` as a non-null column (including *child* tables, which RLS and composite FKs require — see §13); `SCHEMA-CONVENTIONS.md` must define the composite-key and index conventions; `SYSTEM-ARCHITECTURE.md` must record the data-access layer and the database role model.
 
@@ -186,12 +186,12 @@ Three decisions are evaluated in full below. **None is converted to a confirmed 
 | **2. Identity/membership split, one active membership enforced at launch** | Global identity + `OrganizationMembership`; an application rule limits to one active membership initially | Schema ready for multi-membership; no switching UI, no switching attack surface at launch; later relaxation is a rule change, not a migration | Slightly more schema (one join table) and a rule to enforce/test |
 | **3. Full multi-membership with switching at launch** | Identity/membership split + tenant switcher | Fully flexible | Adds scope (switching UX, per-membership notifications/device tokens, token re-issue flows) not in confirmed scope; larger leakage surface at launch |
 
-**Recommendation (technical):** **Approach 2.** Model identity and membership separately from day one (cheap, hard to retrofit), but do not build switching until a product decision requires it. If Approach 3 is later approved, the mechanics are in §9.3.
+**Proposed:** Separate global identity from organization membership. Approve the launch cardinality independently. Single active membership and multiple active memberships with a validated context-selection workflow remain options. See D-03.
 
 **Dependencies/consequences**
-- **Identifier uniqueness (OPEN, MT-D07):** a global identity implies a globally unique login identifier; institution-assigned identifiers (enrollment/employee numbers) are unique **per organization**. Invitation flows must not reveal that an identifier already exists elsewhere (tenant enumeration).
+- **Identifier uniqueness (OPEN, MT-D07):** Decide between a global login identifier and organization-context login. Institution-assigned identifiers, such as enrollment numbers, use organization-scoped uniqueness as appropriate. Invitation errors must not disclose another membership.
 - **Per-membership authorization:** roles, designations, responsibilities, organizational assignments hang off the **membership**, not the identity.
-- **Token/session:** an access token is bound to exactly one membership (§8.4).
+- **Session binding:** Each ordinary tenant request uses one validated active membership and organization. Credential transport remains pending under D-04.
 - **Device tokens and push:** if device tokens belong to the identity but notifications belong to a membership, a device could display Institution A's notification while the user is acting in B. Needs a decision once multi-membership is enabled (MT-D19).
 - Super Admin is a **platform identity** with no institutional membership by default (§11.1).
 
@@ -201,16 +201,14 @@ Three decisions are evaluated in full below. **None is converted to a confirmed 
 
 ### 6.1 Classification
 
-| Classification | Meaning | Ownership / access rule | Validation expectation |
-|---|---|---|---|
-| **Platform-owned** | Belongs to Syncora operations (platform configuration, institution provisioning records, Super Admin identities, platform audit) | Platform roles only; never readable through a tenant context | Separate route namespace, separate authorization path, no `organization_id`-based access |
-| **Tenant-owned** | Belongs to one institution | Access only within the validated tenant context | `organization_id` non-null; all reads/writes constrained; cross-tenant references rejected |
-| **Organizational-unit-owned** | Belongs to a unit (department, section…) *within* a tenant | Tenant boundary first, then scope (`ROLE-PERMISSION-MATRIX.md` §6) | Carries `organization_id` **and** the unit reference; unit must belong to the same organization |
-| **User-owned** | Belongs to an individual (profile preferences, own submissions) | Owner access plus any role-granted access | Still tenant-bound if it relates to institutional activity |
-| **Globally shared reference data** | Non-sensitive, identical for all tenants (e.g., country/timezone lists) | Read-only to all authenticated contexts | Contains no institutional or personal data; writable only by platform |
-| **Relationship-owned** | Represents an explicit authorization between entities (membership, affiliation, delegation, mentor–mentee, support-access grant) | Governed by the relationship's own rules | Both ends validated; cross-tenant only via the explicit mechanism in §15 |
+| Ownership category | Examples and owner | Access and validity |
+|---|---|---|
+| **Platform-owned** | Organization registration/provisioning, lifecycle metadata, platform configuration, global identities and platform audit. The Organization record identifies the tenant boundary; it is not an operational record owned by its own tenant. | Restrict under platform or dedicated identity policy. An organization identifier on a target reference confers no tenant access. |
+| **Tenant-owned** | Academic units, classes, subjects, timetables, attendance, assignments, examinations, results, notices and events owned by a specific organization. | Require `organization_id` and tenant-aware integrity. Unit and self scope may limit visibility further. |
+| **Relationship-owned** | Memberships, affiliations, grants, delegations, designation and responsibility assignments. Govern by the authorized parties and relationship lifecycle. | Keep same-organization membership and unit relationships consistent. Cross-organization edges explicitly name both organizations, preserve operational ownership and confer only authority defined by the approved grant model. |
+| **Global reference data** | Common non-sensitive values, such as country and timezone names. | Shared read access as approved. Personal, credential and institution-specific records belong to other categories. |
 
-Not every table gets `organization_id` by reflex. A table gets it because the domain says the row belongs to one institution (or because RLS/composite FKs require the denormalized column on child rows — §13). Global reference tables and platform-owned tables do not.
+`organization_id` is the canonical ownership identifier on tenant-owned records. Tenant-bound relationship records carry the organizational reference needed to enforce consistent endpoints. An explicit cross-organization relationship uses separately identified endpoints. A missing or null ownership value never enables unrestricted access. See [schema conventions](SCHEMA-CONVENTIONS.md#referential-integrity-and-indexes).
 
 ### 6.2 Preliminary application to confirmed modules *(illustrative; final ownership is pending review of [the data model draft](DATA-MODEL.md))*
 
@@ -238,7 +236,9 @@ Messages has no data model of its own in the current version — it is delivered
 
 ### 7.1 Hierarchy is configuration, not structure
 
-Inside a tenant, organizational units form a configurable-depth hierarchy (`ROLE-PERMISSION-MATRIX.md` §4). The architecture must not assume `University → Campus → School → Department → Program`; an institution may use any subset. Unit relationships are **tenant-owned data**. Changing a hierarchy must never change tenant ownership, and no unit relationship can reference a unit in another tenant (§13.2).
+The proposed configurable typed hierarchy is pending D-12. It models internal units separately from tenant ownership and institutional affiliations. See the [hierarchy lifecycle](DATA-MODEL.md#organizational-hierarchy-lifecycle) for type validation, cycle prevention, reorganization and effective historical assignments.
+
+A **platform** hosts independently authorized organizations. A **tenant** is an isolation boundary, and an **institution** is the education-domain customer. A **campus** is an optional location/unit. A **department** is an internal organizational unit. **Academic structure** includes programs, classes and subjects that can reference units without constituting tenant boundaries. A **parent university** and an **affiliated college** participate in a configured organizational relationship. Approval of D-01 determines which college records constitute independent tenant ownership. Ownership follows explicit classification, and access follows authorized permissions and grants. See [data model](DATA-MODEL.md).
 
 ### 7.2 Distinct concepts that must never be merged
 
@@ -274,7 +274,7 @@ All five share the same tenant machinery. Institution-specific authorization log
 | Authenticated identity | Establishes *who* | Required |
 | Organization membership | Establishes *which institutions they may act in* | Required — the authority |
 | Active organization selection | Chooses among memberships | Allowed only as a *request to be validated* |
-| JWT claims | Carry the validated active context between requests | Allowed as a **binding hint re-validated server-side**, not as sole authority |
+| Session or token binding | Carries or references the active organization context | Revalidated with authoritative membership, organization and access state |
 | Subdomain / custom domain | Branding and routing hint (`university-a.syncora.com`) | **DEFERRED / RECOMMENDED later**; a hint only, validated against membership |
 | Common app domain + post-login selection | Works for the Next.js App Router web application | **RECOMMENDED** default (the same app serves every institution) |
 | Request header / URL / query / body organization ID | Convenience for the client | **Never** authoritative |
@@ -287,17 +287,7 @@ Never trust a client-supplied organization identifier independently. None of the
 
 The Next.js App Router application in `apps/web` consumes the NestJS REST API in `apps/api`. This lifecycle applies to protected API operations regardless of whether the request originates in the browser or during Next.js server rendering. NestJS and its data-access layer enforce authorization and tenant isolation.
 
-1. Receive request → **middleware** creates an empty request-scoped context store (see below).
-2. Authenticate → **authentication guard** (mechanics: `AUTH-AND-AUTHORIZATION.md`).
-3. Resolve the active organization from the validated session or token binding. If organization switching is approved, validate the requested organization against the authenticated membership in the switch operation.
-4. Verify the organization exists and its **lifecycle state** permits the operation (§16).
-5. Verify the user has an **active membership** in that organization.
-6. Resolve role assignments **for that membership**.
-7. Populate the validated **TenantContext** → **tenant guard**.
-8. Authorization and scope checks → **permission/scope guards** (`ROLE-PERMISSION-MATRIX.md` §11).
-9. Tenant-constrained data access → **repository layer** (§13.4).
-10. Return only authorized results; unknown and unauthorized resources return the *same* response (§14).
-11. Write audit entry (§21).
+Use the [canonical authorization sequence](AUTH-AND-AUTHORIZATION.md#backend-authorization-sequence) for request ordering. Request context setup, guards and repository boundaries below are architectural options under D-19. A checked session and permitted route establish scope before any target data is accessed. Platform routes and explicitly granted operations use separate authorization paths. A foreign tenant resource is concealed; an authenticated denial returns a safe `403` where acknowledging the operation or resource is permitted.
 
 **Mechanism evaluation**
 
@@ -312,12 +302,12 @@ The Next.js App Router application in `apps/web` consumes the NestJS REST API in
 
 **Recommendation (RECOMMENDED, OPEN as MT-D05):** hybrid — middleware creates the store, guards populate a single immutable `TenantContext`, and repositories obtain it through one accessor that fails closed. Jobs construct a `TenantContext` explicitly from their payload (§17). Context cleanup relies on the async scope ending; tests must prove two concurrent requests never observe each other's context (§25). A short spike should confirm behavior under the pinned NestJS/Node versions.
 
-### 8.4 Token binding (mechanics owned by `AUTH-AND-AUTHORIZATION.md`)
+### 8.4 Session binding and revocation
 
-- An access token binds a user to **exactly one** active membership/organization. A token for Organization A is invalid for Organization B's resources.
-- Claims are a *binding*, not the source of truth: membership status, organization status, and role/permission version are re-validated per request (cacheable with short, bounded validity and explicit invalidation — §19). A revoked membership or suspended tenant therefore takes effect without waiting for token expiry.
-- Switching organization (if ever enabled) is a server-validated operation that issues a **new** token; it never mutates an existing one.
-- Platform (Super Admin) tokens carry **no tenant context** and are accepted only by platform-namespaced routes.
+- A validated tenant session or credential is bound to one active membership and organization per ordinary tenant request.
+- Resolve current membership, organization and authorization state on the server. Revocation and tenant suspension must invalidate affected access without waiting for normal credential expiry. Cache policy remains pending.
+- If switching is approved, verify the target membership and establish a fresh binding. The client clears organization-scoped query and UI state.
+- Platform sessions use a separately authorized platform context. Approved support operations additionally require an explicit grant and target scope.
 
 ---
 
@@ -339,7 +329,7 @@ Do not duplicate identity per institution unless approved (it would break single
 
 ### 9.3 If multi-membership is enabled (ADG-3 Approach 3)
 
-Per-membership authorization is evaluated independently (Institution A: Institution Admin ≠ Institution B: Faculty). Switching requires: authenticated identity → request for target membership → server verifies active membership and organization state → new token → client discards all cached tenant data. The client must clear caches/state on switch; the server must not depend on that.
+Each membership has independent authorization. A future switch verifies the target membership and organization, establishes a fresh server-side binding, and clears tenant client state. The server enforces isolation independently.
 
 ---
 
@@ -353,7 +343,7 @@ Per-membership authorization is evaluated independently (Institution A: Institut
 | 2 | User identity | Who is this person? | Auth doc |
 | 3 | Organization membership | May they act inside this institution? | **This document** / Auth doc |
 | 4 | System role | Which functional role do they hold here? | RBAC doc |
-| 5 | Designation/title | What are they called? (no authority) | RBAC doc |
+| 5 | Designation and responsibility | What title or operational duty is recorded? | Permission matrix and data model. Each assignment has an independent lifecycle and no automatic access effect. |
 | 6 | Permission | What action may they perform? | RBAC doc |
 | 7 | Organizational scope | Where does that apply? | RBAC doc |
 | 8 | Delegated authority | What has been explicitly handed to them? | RBAC doc |
@@ -362,18 +352,7 @@ HOD, Dean, Director, Registrar, Principal, Chancellor, Vice Chancellor and Pro V
 
 ### 10.2 Evaluation order
 
-```
-Authenticated user
- + Active organization membership      ← tenant gate (this document)
- + System role (for that membership)
- + Permission
- + Organizational scope
- + Resource ownership
- + Delegated authority
- = Allow / Deny
-```
-
-Tenant membership is the **first, non-negotiable gate**. A valid permission never overrides tenant isolation; a valid membership never grants every resource in the tenant; a valid scope never crosses a tenant. Failure at any step is **Deny**.
+Follow the [backend authorization sequence](AUTH-AND-AUTHORIZATION.md#backend-authorization-sequence). Validate active membership for ordinary tenant requests and use separate platform authority for platform operations. A valid membership establishes the boundary only. Role, action, resource, organizational scope and any delegation must still permit the operation. Grant routes additionally check the executed action and resource under §15.
 
 ### 10.3 Example
 
@@ -393,7 +372,7 @@ Super Admin has **no standing access** to student records, faculty personal info
 |---|---|
 | Platform metadata (institution name, status, provisioning facts) | Yes |
 | Aggregated operational metrics (non-identifying) | Yes — subject to disclosure thresholds (OPEN, MT-D20) |
-| Institutional configuration | **Provisioning-time configuration only**; operational settings edits are not granted (CONFIRMED — `ROLE-PERMISSION-MATRIX.md` §12.1 marks Super Admin edit of institution operational settings as not granted pending an emergency-override decision) |
+| Institution account configuration | Platform institution account configuration and lifecycle operations. Tenant operational settings remain under institution authority. |
 | Actual institutional records | **No**, except through an approved, audited support grant (§11.3) |
 
 ### 11.2 Institution Admin
@@ -448,23 +427,23 @@ Child rows carry `organization_id` even when it could be inferred through a pare
 | Tenant-owned parent tables expose `UNIQUE (organization_id, id)` | Required target for composite foreign keys |
 | Tenant-owned → tenant-owned references use composite keys `(organization_id, x_id) → (organization_id, id)` | Makes a cross-tenant reference **impossible at the database**, not merely unlikely (RECOMMENDED; MT-D17; exceptions must be justified in `SCHEMA-CONVENTIONS.md`) |
 | Institution-assigned identifiers are unique **per organization** (`UNIQUE (organization_id, enrollment_no)`) | Two institutions can reuse numbers |
-| Globally unique attributes stay globally unique (the login identifier on the identity) | Examine each attribute's domain; do not mechanically scope everything |
-| At most one *active* membership per `(user, organization)` (partial unique index) | Allows historical rows without ambiguity |
+| A global key requires an approved global uniqueness rule | Login identifier scope remains pending D-03 and MT-D07; do not impose a global login constraint. |
+| Proposed active membership constraint per identity and organization | Preserve historical rows and choose the exact lifecycle and uniqueness constraint only after D-03. |
 | Platform-owned and global-reference tables have no tenant FK | Not tenant data |
 | Indexes lead with `organization_id` for tenant-scoped access patterns | Performance and plan stability (§24) |
 
 Prisma expresses composite relations; confirm the exact syntax and the behavior of non-unique filters in `update`/`delete` against the pinned Prisma version before relying on it. Composite keys increase schema verbosity — acceptable cost for the guarantee.
 
-### 13.3 PostgreSQL Row-Level Security (OPEN — MT-D03)
+### 13.3 PostgreSQL Row-Level Security (D-05, proof of concept required)
 
 **What RLS protects:** it makes the database itself refuse rows outside the current tenant even if application code forgets a filter or a raw query slips through. **What it does not do:** replace application authorization (roles, scopes, ownership), protect against privileged roles, or validate the *business* correctness of the tenant context itself.
 
-**How it would work here**
+**Candidate controls for evaluation**
 - A transaction-local setting carries the context, e.g. `set_config('app.current_organization_id', <uuid>, true)` — the `true` (transaction-local) is essential; a session-level setting can leak across requests on a pooled connection.
 - Policies compare each tenant-owned table's `organization_id` to that setting; write policies also use `WITH CHECK`. Use a null-safe read of the setting (an unset or reset custom setting can read as empty rather than NULL) and make an **absent context return nothing/raise**, never everything.
 - Tables must `ENABLE` and `FORCE ROW LEVEL SECURITY`; otherwise table owners bypass policies.
 - The application connects with a **dedicated non-owner role without `BYPASSRLS`**; migrations use a separate privileged role. Roles with `BYPASSRLS`/superuser ignore policies — verify what the hosted default role can do (§13.5).
-- Membership lookup at login happens *before* a tenant is known: it needs a policy keyed to the *user* (a second setting) or a narrowly scoped, audited function — a design point to settle in the spike.
+- Membership lookup occurs before an active tenant may be established. Review a narrowly scoped identity/membership lookup path in the proof of concept; leave its implementation pending.
 - Platform/Super Admin operations use a separate, minimal path (a separate role or function), never a blanket "bypass" flag settable by the application.
 
 **Prisma and pooling implications:** every tenant-scoped unit of work must run inside a single (interactive) transaction that first sets the context — this changes how services are written and adds per-request overhead. Under transaction-mode pooling, session-level state is not preserved between statements, which is exactly why only transaction-local settings are safe; Prisma additionally needs the pooler-compatibility connection settings. Both must be verified against the pinned Prisma version and the actual pooler.
@@ -473,11 +452,11 @@ Prisma expresses composite relations; confirm the exact syntax and the behavior 
 
 **Maintainability test:** if the team cannot run *every* tenant-scoped query through a transaction that sets context without the pattern becoming error-prone, RLS should be deferred rather than adopted halfway — a half-applied RLS that engineers assume is complete is worse than none.
 
-**Recommendation:** time-boxed spike (Prisma + the Supabase connection path + one module) to measure overhead and failure modes; adopt as defense-in-depth **only if** the spike passes. Until adopted, application-layer enforcement (§13.4) must stand on its own.
+**Proposed:** Evaluate RLS with Prisma and the candidate deployment’s connection pool, database roles and administrative paths. [ADR-006](../05-decisions/ADR-006-POSTGRESQL-RLS.md) defines the proof-of-concept gate. Application enforcement stands independently.
 
-### 13.4 Repository-level enforcement (RECOMMENDED — MT-D05)
+### 13.4 Repository-level enforcement (D-19, proposed mechanism)
 
-Developers must not be relying on remembering `organization_id` filters.
+Under D-19 and MT-D05/MT-D16, approve context propagation, transaction and repository scope, raw-query review, tenant-aware joins, background context, least-privilege platform exceptions, and tenant/actor-partitioned caching with invalidation on membership, role, delegation or permission change. Prisma does not confer isolation automatically. Tenant repositories fail closed for missing, invalid, expired, membership-inconsistent or resource-inconsistent context. There is no unrestricted fallback.
 
 - All tenant-owned access goes through repositories that **require a `TenantContext`** and inject it into every query (reads, updates, deletes, creates, and nested/related reads). Implementation options (Prisma client extension vs. wrapper repositories) are to be chosen in the spike; either way, one mechanism for all 20+ modules.
 - Direct use of the raw database client outside the data-access library is **forbidden by lint/CI**. Raw SQL (`$queryRaw`/`$executeRaw`) is allowed only in a reviewed, small allow-list, and each use must demonstrate a tenant predicate.
@@ -487,9 +466,9 @@ Developers must not be relying on remembering `organization_id` filters.
 - A CI test enumerates every model carrying `organization_id` and fails if any lacks coverage by the enforcement mechanism.
 - Keep module boundaries: no module reads another module's tables directly (CONFIRMED — `SCOPE-AND-BOUNDARIES.md`, Parallel Development Rules); cross-module needs go through service interfaces that carry the same `TenantContext`.
 
-### 13.5 Supabase-hosting considerations (VERIFY — nothing here is confirmed configuration)
+### 13.5 Managed PostgreSQL hosting considerations (pending D-06)
 
-1. **Auto-exposed data API:** Supabase exposes tables in configured schemas through its REST/data API. Syncora's architecture routes everything through NestJS; the data API must not provide a second, un-audited path to tenant data. Either remove tenant schemas from API exposure or enable RLS with deny-by-default for the API-facing roles on every table, even though the app never uses them.
+1. **Alternate data interfaces:** If a candidate hosting service exposes an additional data API, verify its access model and prevent a second tenant-data path outside NestJS. Keep tenant data private to authorized backend execution.
 2. **Database role used by Prisma:** determine whether the default role can bypass RLS; create the dedicated application role described in §13.3.
 3. **Pooling mode:** determine which pooler endpoint/mode Prisma will use and its implications for transactions and prepared statements.
 4. **Backups/PITR:** retention and point-in-time-recovery availability depend on the hosting plan — verify; do not assume (§23).
@@ -504,16 +483,16 @@ CONFIRMED principle: tenant isolation is enforced server-side. The API contract 
 | Operation | Requirement |
 |---|---|
 | **List / search / filter / paginate** | Tenant constraint injected by the repository, **before** filter, sort, and pagination; cursors are opaque and bound to the context; counts and facets never include other tenants |
-| **Detail** | Lookup by `(organization_id, id)`; **404 for both "not found" and "belongs to another tenant"** (no existence oracle); never 403 for foreign tenants |
+| **Detail** | Look up within permitted ownership. Match the safe 404 for missing and foreign-organization resources. Use 403 for an authenticated denial only when existence disclosure is safe. |
 | **Create** | `organization_id` from context only; referenced IDs validated to the same tenant (composite FK + service validation) |
 | **Update / delete** | Scoped by tenant and identity in the same statement; no "load then trust" patterns |
-| **Bulk** | Validate that **every** ID belongs to the tenant; reject the whole request on any mismatch without disclosing which; limits on batch size |
+| **Bulk** | Validate each item’s ownership, action permission, scope and applicable grant before mutations. Reject the request on any mismatch without identifying foreign items. |
 | **Nested resources** | Parent and child verified in the same tenant; URL nesting is never trusted as proof |
 | **Exports** | Authorization and scope evaluated when the job is created *and* when it executes; generated files stored and served under tenant rules (§18) |
 | **File downloads** | Authorization via metadata ownership, never via path knowledge |
 | **Error messages** | Generic; never echo another tenant's identifiers, names, or counts |
 
-**Where the client names an organization at all** (RECOMMENDED): only on login-selection and switch endpoints, and only as a request to be validated. Ordinary routes derive the tenant from the token; no `organization_id` path parameter. **Platform routes** are namespaced separately, never reachable with a tenant token, and require an explicit target plus a valid support grant where they touch institutional records.
+**Proposed route contract:** Organization selectors appear only on explicitly documented context-establishing flows, such as login selection and a future approved switch. Ordinary tenant operations use the validated session or credential context. Platform operations use separate authorization and require an explicit grant for institutional record access.
 
 **Route governance (RECOMMENDED):** every controller route must declare its tenancy class (*tenant-scoped*, *platform*, or *public*); CI fails on an undeclared route. This turns "someone forgot a guard" into a build failure.
 
@@ -532,7 +511,28 @@ Identifier unguessability (UUIDs) is **not** a control — it reduces noise only
 | Authorized support | Platform support staff | Time-boxed support grant (§11.3) | Named resources | Read-only default | Time-boxed | Both trails; auto-expiry |
 | Platform aggregate analytics | Super Admin | Platform role | Non-identifying aggregates | Read | Read-only | Platform audit; disclosure thresholds (MT-D20) |
 
-An affiliation alone grants nothing. **Sibling colleges never see each other's records.** A parent's visibility into a college is exactly what the college's grants say, no more. Under ADG-1 = B this table collapses into in-tenant unit scope, and sibling isolation becomes a unit-scope control.
+An affiliation carries no authorization. Under independent tenancy, approve an explicit grant for each supported cross-organization operation. Under a shared parent tenant, still enforce college scope and expressly authorize parent visibility. Sibling colleges receive no default access to one another's records.
+
+---
+
+### 15.1 Proposed affiliation grant contract
+
+Ownership identifies the organization that owns operational data. Hierarchy describes internal structure. Affiliation records an institutional relationship. Oversight describes an approved purpose. Delegation assigns authority within its bounds. An explicit cross-organization grant authorizes specific external access. Each has its own lifecycle, and none substitutes for another.
+
+| Conceptual field | Purpose and constraint |
+| --- | --- |
+| Grant identity | Stable reference for review, audit, revocation and use |
+| Issuer and recipient | Identify owning and receiving organizations, and the permitted membership or actor where applicable |
+| Resource and allowed action | Explicit resource type and exact resource or bounded set; actions are enumerated |
+| Approval and purpose | Record approval authority, reason and reviewed operating scope |
+| Effective period and status | Track effective start, expiry, activation and whether withdrawn |
+| Audit history | Record request, approval, activation, authorized use, expiry and revocation with scoped visibility |
+
+Request and validate intent → approve under the applicable policy → activate in the effective period → evaluate at each use → expire or revoke. Before accessing target content, check the receiving actor’s active membership and permission, route eligibility, organization and resource ownership, authorized action, grant scope, purpose, validity, status and any delegation or required affiliation. Deny stale or mismatched grants and record required audit events. Suspension must stop ordinary access and invalidate or pause affected grants according to D-17 policy. Issuer authority loss and immediate revocation handling must be defined before activation.
+
+[D-07](../05-decisions/README.md#d-07) must settle who can request and approve, whether approval is delegable, whether recipients can reject, actor- and resource-level limits, what happens on approver authority loss or organization suspension, and immediate revocation and propagation. Do not assume a single approval hierarchy. Platform support is separately gated by [D-14](../05-decisions/README.md#d-14).
+
+Individual record access and bounded resource-set access each require explicit authorization. Aggregate reporting exposes approved summaries and no underlying rows. Anonymized reporting requires a reviewed disclosure standard and does not permit re-identification. Platform diagnostics cover operational metadata and health, with no standing institutional record access.
 
 ---
 
@@ -547,11 +547,11 @@ The only lifecycle facts already established are that Super Admin creates, confi
 | Created / Pending Verification | PROPOSED (an onboarding-approval step exists in the approval matrix) | Record exists; not yet usable | → Active, → Rejected/Archived (Super Admin) | None | None active | None | Required |
 | Active | PROPOSED (implied) | Normal operation | → Suspended, → Offboarding (Super Admin) | Normal | Normal | Normal | Required on transitions |
 | Suspended | **CONFIRMED to exist** (soft suspend) | Operations blocked; data retained | → Active (reactivate), → Offboarding (Super Admin) | **Recommended: reject all tenant-context requests with a generic response**; exact exceptions OPEN | Retained, unusable | **Recommended: pending jobs do not execute (fail closed, resumable on reactivation per policy); no sends; no new exports** | Required |
-| Offboarding | **CONFIRMED to exist** | Controlled wind-down; export/return of data | → Archived | Limited, if any — OPEN | Retained until policy | Only offboarding jobs | Required |
+| Offboarding | **CONFIRMED to exist** | Controlled wind-down. Tenant-level data export/restore remains deferred pending approval. | → Archived | Limited, if any — OPEN | Retained until policy | Only explicitly approved offboarding jobs | Required |
 | Archived | PROPOSED | Retained, inaccessible | → Deleted (only per approved policy), → Active (if approved) | None | Inactive | None | Required |
 | Deleted | PROPOSED / OPEN | Permanent removal | Terminal | None | Removed | None | Deletion record retained per policy — OPEN |
 
-Do **not** automatically delete data when a service relationship ends, and **do not invent retention periods** — retention is OPEN (`ROLE-PERMISSION-MATRIX.md` §17.4 already flags it). Because tenant status is re-validated on every request (§8.4), suspension takes effect immediately for existing tokens.
+Do **not** automatically delete data when a service relationship ends, and **do not invent retention periods** — retention is OPEN (`ROLE-PERMISSION-MATRIX.md` §17.4 already flags it). Because tenant status is re-validated on every request (§8.4), suspension invalidates affected access without waiting for credential expiry.
 
 ### 16.2 Provisioning (conceptual; steps and requirements OPEN — MT-D10)
 
@@ -574,7 +574,7 @@ Super Admin → create institution → establish organization identity
 
 ## 17. Background Jobs and Notifications
 
-Redis-backed queues and workers are the confirmed direction for notifications (near-real-time delivery via push/email; delivery depends on external services and device availability). Tenant context must be **explicit** in every asynchronous path because ambient request context does not exist there.
+Near-real-time triggering by the Notification Engine is confirmed. A Redis-backed queue is the planned option, pending D-08. Channel and provider choices are pending D-09. Background execution requires its own validated organization and resource context.
 
 **Job contract (RECOMMENDED — MT-D13):**
 
@@ -588,7 +588,7 @@ Redis-backed queues and workers are the confirmed direction for notifications (n
 | Retries | Re-run all validation on every attempt; idempotency key includes the organization |
 | Privileged workers | A worker with broad database privileges still executes each job inside a single tenant context |
 | Scheduled jobs | Iterate tenants explicitly, one context per tenant; per-tenant failures isolated |
-| Push (FCM) | Target specific device tokens; avoid broadcast topics that could cross institutions; if topics are used, the organization must be part of the topic identity (provider usage unconfirmed) |
+| Push, if selected | Target eligible recipients and validate organization and device association. FCM is a provider candidate. |
 | Failure handling | Failed jobs retain tenant fields, are visible only through platform operations tooling without exposing record content |
 
 | Event after job creation | Behavior (RECOMMENDED) |
@@ -622,7 +622,7 @@ The storage provider is **not confirmed** and no storage configuration exists; t
 |---|---|
 | Redis cache keys | Include every relevant security dimension: `t:{organization_id}:{module}:{membership-or-scope-hash}:{query-hash}`. A key that omits the organization is a defect. Keys for user-specific data include the membership |
 | Authorization cache | Keyed by `(membership, organization, permission-version)`; short validity; invalidated by a version bump on role/membership/delegation changes; **never trusted beyond its approved validity** |
-| Sessions / JWT context | One membership per token (§8.4); membership revocation, tenant suspension, and role change take effect without waiting for natural token expiry |
+| Session context | One active membership per ordinary tenant request. Revocation, suspension and role changes invalidate affected access without waiting for credential expiry. |
 | User preferences | Stored per membership when they affect institutional behavior |
 | Rate limiting | Keys include organization and user; per-tenant throttling protects against noisy neighbours (not a billing mechanism) |
 | Search/report caches | Same key discipline; never cache cross-scope aggregates under an unscoped key |
@@ -670,8 +670,8 @@ Must be audited with particular care: tenant provisioning, suspension, reactivat
 | 4 | Broken object-level authorization | Faculty reads an unassigned class's attendance in their own tenant | Scope + ownership checks after tenant gate (RBAC doc §11) | Authorization-denied audit | Per-role negative tests per module |
 | 5 | Missing tenant filters | A new module query omits the constraint | Single enforced access layer; raw-client ban; coverage test over models | CI failure; lint | Static + dynamic test enumerating models |
 | 6 | Cross-tenant foreign-key relationships | A timetable entry referencing another tenant's room | Composite FKs; service validation | DB constraint violation logs | Attempt cross-tenant insert/update; expect DB rejection |
-| 7 | JWT tenant-context tampering | Forged/altered organization claim | Signed tokens; membership re-validated per request; claim is a binding, not authority | Signature/membership mismatch logs | Tamper tests; token for A used on B |
-| 8 | Unauthorized tenant switching | User with membership in A requests B without membership | Server validates membership; new token issued only after validation | Switch-attempt audit | Switch to non-member org; expect denial with generic error |
+| 7 | Invalid or stale session context | Resolve current membership and organization on the server | Safe security events | Verify invalid or revoked contexts are denied |
+| 8 | Unauthorized tenant switching | User with membership in A requests B without membership | Server validates membership before establishing a fresh session binding | Switch-attempt audit | Switch to non-member org; expect denial with generic error |
 | 9 | Privilege escalation | Institution A's Institution Admin role presumed in B; designation treated as role | Roles bound to membership; designations carry no authority | Role-change audit | Reuse role across orgs; verify no effect |
 | 10 | Organization membership manipulation | Attacker invites/self-adds membership | Only authorized actors create memberships; invitation tokens single-use, scoped | Membership-change audit | Attempt unauthorized membership creation |
 | 11 | Cache leakage | Cached student list returned to another tenant | Tenant-and-membership key discipline; versioned auth cache | Key-pattern lint; cache hit anomalies | Same query from two tenants; verify isolation |
@@ -734,11 +734,11 @@ Tests must be **automated and run in CI; production authorization of tenant-isol
 
 | ID | Topic | Current evidence | Options | Recommendation | Status | Decision owner | Dependencies | Before schema? |
 |---|---|---|---|---|---|---|---|---|
-| **MT-D01** | Affiliated college ownership (ADG-1) | RBAC doc: college is its own scoped unit, not a department; silent on tenant vs unit | A independent tenant + grants / B unit under parent | **A** | **RECOMMENDED** (product decision OPEN) | Product Owner + Architecture | MT-D18, MT-D04; changes RBAC scope semantics | **Yes** |
-| **MT-D02** | Physical isolation model (ADG-2) | `organization_id` column + server-side enforcement stated in product docs; no ADR | Shared schema / schema-per-tenant / DB-per-tenant | **Shared DB + shared schema** | **RECOMMENDED** | Architecture | Prisma, Supabase | **Yes** |
+| **MT-D01** | Affiliated college ownership (ADG-1) | RBAC doc: college is its own scoped unit, not a department; silent on tenant vs unit | A independent tenant + grants / B unit under parent | **A** | **RECOMMENDED** (product decision OPEN) | Product Owner + Architecture | D-12 hierarchy and D-03 membership coordination; sets the boundary for MT-D18 | **Yes** |
+| **MT-D02** | Physical isolation model (ADG-2) | Tenant ownership and server-side enforcement confirmed | Shared schema / schema-per-tenant / database-per-tenant | Shared database and schema | **RECOMMENDED / OPEN** | Architecture | D-02, D-06 | Yes |
 | **MT-D03** | RLS adoption | None; not enabled | Adopt now / adopt after spike / do not adopt | **Spike, then adopt as defense-in-depth if viable** | **OPEN** | Architecture | MT-D02, MT-D05, MT-D21 | **Yes** (needs `organization_id` on child tables) |
-| **MT-D04** | Multi-institution membership (ADG-3) | Silent; single-institution registration implied | One institution / identity+membership with one active / full multi | **Identity+membership split; one active at launch** | **RECOMMENDED** (launch behavior OPEN) | Product Owner | MT-D07, MT-D19 | **Yes** |
-| **MT-D05** | Prisma tenant-context mechanism & transactions | Repository-level enforcement stated; mechanism undefined | Client extension / wrapper repositories; with or without per-request transaction | Decide in spike | **OPEN** | Architecture | MT-D03 | No (before repositories) |
+| **MT-D04** | Multi-institution membership (ADG-3) | Launch multiplicity unresolved | One organization / split identity and membership with one active / multi with switching | Separate identity and membership; approve launch cardinality separately | **OPEN** | Product Owner + Architecture | D-03, MT-D07, MT-D19 | Yes |
+| **MT-D05** | Prisma tenant-context mechanism and transactions | Repository enforcement required | Scoped repositories, Prisma extension or reviewed combination | Spike for context propagation and transactions | **OPEN** | Architecture | D-19; coordinate with D-05 if RLS is evaluated | Before tenant repositories |
 | **MT-D06** | Tenant resolution at the edge | None | Common domain / subdomains / custom domains | **Common app domain; subdomains later** | **RECOMMENDED** (custom domains DEFERRED) | Architecture | Auth doc | No (optional slug field) |
 | **MT-D07** | Identity uniqueness & membership lifecycle | None | Global login identifier vs per-org; institution IDs per org | Global identity identifier; per-org institutional IDs | **OPEN** | Product Owner + Architecture | MT-D04 | **Yes** |
 | **MT-D08** | Support-access workflow | `SCOPE-AND-BOUNDARIES.md`: Requires Product Decision; no standing access | See §11.3 | Model in §11.3 | **OPEN** | Product Owner | Audit design | No (before Super Admin tooling) |
@@ -746,7 +746,7 @@ Tests must be **automated and run in CI; production authorization of tenant-isol
 | **MT-D10** | Provisioning process & required initial config | Super Admin creates; onboarding verified | See §16.2 | As §16.2 | **OPEN** | Product Owner | MT-D09 | No |
 | **MT-D11** | Tenant-level export & restoration | Not in confirmed scope | Build later / manual process | Do not promise; decide before onboarding real institutions | **DEFERRED** (needs decision) | Product Owner | MT-D09 | No |
 | **MT-D12** | Final ownership classification per entity | Logical model is in draft | Per §6.2 | Use §6.2 as input to the model review | **BLOCKED** pending final ownership decisions in `DATA-MODEL.md` | Architecture | DATA-MODEL.md | **Yes** |
-| **MT-D13** | Job tenant-context contract | Redis queues stated; no contract | §17 | §17 | **RECOMMENDED** | Architecture | MT-D05 | No |
+| **MT-D13** | Job tenant-context contract | Queue responsibilities remain pending D-08 | Compare proposed scoped job contracts | See §17 | **RECOMMENDED** | Architecture | MT-D05, D-08 | Before tenant-aware background execution |
 | **MT-D14** | Suspension effect on auth/sessions/pending jobs | None | §16, §8.4 | Per-request status check; fail closed | **RECOMMENDED** | Architecture | MT-D09 | No |
 | **MT-D15** | Storage provider and isolation implementation | No provider confirmed | Provider-neutral controls in §18 | Choose provider, apply §18 | **OPEN** | Architecture | — | No |
 | **MT-D16** | Cache/key conventions | None | §19 | §19 | **RECOMMENDED** | Architecture | — | No |
@@ -754,7 +754,7 @@ Tests must be **automated and run in CI; production authorization of tenant-isol
 | **MT-D18** | Affiliation grant model | None | Enumerated grants / broad scopes | Enumerated, auditable grants | **BLOCKED** on MT-D01 | Product Owner | MT-D01 | Yes if A |
 | **MT-D19** | Device tokens and push under multi-membership | None | Identity-level / membership-level | Decide with MT-D04 | **BLOCKED** on MT-D04 | Architecture | MT-D04 | No |
 | **MT-D20** | Platform aggregate disclosure thresholds | None | Thresholds / none | Define thresholds | **OPEN** | Product Owner | — | No |
-| **MT-D21** | Supabase specifics: data-API exposure, DB role/RLS bypass, pooler mode, backup tier | Hosting stated in brief only | Verify | Verify before schema/RLS work | **OPEN** | Architecture | Hosting plan | **Yes** (for RLS/role) |
+| **MT-D21** | Hosting compatibility | PostgreSQL confirmed; provider pending | Validate candidate roles, pooler, recovery, data API exposure | Verify before schema/RLS adoption | **OPEN** | Architecture / hosting owner | D-05, D-06 | Yes for RLS/role enforcement |
 
 ### 26.2 CONFIRMED baseline relied upon
 
@@ -765,30 +765,30 @@ Tests must be **automated and run in CI; production authorization of tenant-isol
 | Super Admin: platform scope, no automatic access to institution-internal records; support access must be audited and time-boxed | `SCOPE-AND-BOUNDARIES.md`; `ROLE-PERMISSION-MATRIX.md` §17 |
 | Institution Admin is confined to its own institution | Both documents |
 | Designations/titles are not system roles; HOD is an additional responsibility | Both documents |
-| Modular monolith; NestJS + Prisma + PostgreSQL; Next.js App Router (React + TypeScript) over REST; Redis + FCM + email for notifications | `SCOPE-AND-BOUNDARIES.md` (Architectural Boundaries); project overview |
-| Supabase-hosted PostgreSQL | Task brief only (not corroborated by the two inspected documents) |
+| Next.js App Router over REST to a NestJS modular monolith with Prisma and PostgreSQL; Redis, Docker and Nginx selected | [Technology stack](../05-decisions/ADR-001-TECHNOLOGY-STACK.md) |
+| Notification Engine and near-real-time leave-related triggering | Product scope. Queue responsibilities and delivery providers remain separate pending decisions. |
 | Billing-agnostic core entities; no plan-based authorization | `SCOPE-AND-BOUNDARIES.md` (Billing & Commercial Model) |
 | AI exclusion (verbatim in §3.1) | `SCOPE-AND-BOUNDARIES.md` (AI Boundary) |
 
-### 26.3 Cross-document conflicts and tensions *(reported only; no other document was modified)*
+### 26.3 Cross-document issues and review dependencies
 
 | ID | Documents | Statements | Implication | Owner to resolve |
 |---|---|---|---|---|
 | **C-01** | `ROLE-PERMISSION-MATRIX.md` §6, §5.3 vs this document | Scope levels include both **College** and **Institution** plus **Parent University/Affiliation**; Institution Admin "scoped to College" in Model C. Compatible with *either* tenant model | Under ADG-1 = A, "College" scope = the college's own Institution scope and "Parent University/Affiliation" is grant-mediated, not tenant-crossing; under B, "College" is a unit scope needing in-tenant isolation tests | Product Owner (ADG-1), then RBAC doc owner |
-| **C-02** | `ROLE-PERMISSION-MATRIX.md` §12.2/§13 | Examination Admin and University-level actors may hold Parent-University scope for university-set exams | Requires an explicit cross-tenant grant mechanism if ADG-1 = A; the matrix currently reads as an ordinary scope | RBAC doc owner after ADG-1 |
-| **C-03** | `ROLE-PERMISSION-MATRIX.md` §12.1 (Super Admin = "F" on User Management) vs `SCOPE-AND-BOUNDARIES.md` (Super Admin manages Institution Admin accounts only; not individual Student/Faculty accounts) | "F, platform-level" could be read as visibility into all users' account data across tenants | This document interprets it as platform-account level (Institution Admin accounts), consistent with the scope document; wording should be tightened | RBAC doc owner |
+| **C-02** | Permission matrix §12.2/§13 | Review of university-set examination actions is conditional on role approval and explicit resource/action scope | Cross-organization actions require an explicit grant. The exact authority remains pending under D-01 and D-07. | Product Owner and architecture |
+| **C-03** | Super Admin boundaries | User Management scope is limited to Institution Admin accounts. Platform institution-account settings are separate from tenant operations. | Approved platform actions only. Support workflow remains open. | Product Owner (D-14) |
 | **C-04** | All five companion drafts in §2.2 | Drafts now cover token binding, organizational ownership, composite keys, application boundaries, and API conventions | Cross-document review and approval remain pending. Reconcile contracts and open decisions before implementation. | Engineering Manager (sequence in §27) |
-| **C-05** | `SCOPE-AND-BOUNDARIES.md` vs the brief | The scope document never mentions Supabase; the brief states it as established direction | Hosting-specific controls (§13.5) are unverified | Product Owner to confirm |
+| **C-05** | PostgreSQL hosting | Supabase is a candidate. PostgreSQL is confirmed. | Host-dependent RLS and recovery decisions remain pending. | Architecture (D-06) |
 | **C-06** | `SCOPE-AND-BOUNDARIES.md` (Leave Management data strictly institution-scoped) vs ADG-1 = A | A person may hold a leave record at a college and a role at the university | Under A, leave data never crosses tenants; any parent view must be an explicit aggregate grant | Product Owner |
 
-**Required changes in other documents (to report, not apply):** RBAC doc — clarify College / Parent-University scope semantics after ADG-1 (C-01, C-02) and tighten the Super Admin User Management wording (C-03). `SCOPE-AND-BOUNDARIES.md` — if ADG-1/ADG-3 are approved, record them (it already points to this file for tenant isolation) and add the Supabase hosting direction if confirmed. Review the companion drafts against the decisions in §26.1 as those decisions are resolved.
+The [decision register](../05-decisions/README.md) maps the MT-D entries in §26.1 to approval priorities and owners. Ownership, membership, support and affiliation access remain pending.
 
 ---
 
 ## 27. Required Sequence and Approval Gate
 
 1. **Review this multi-tenancy draft and the five companion drafts** listed in §2.2.
-2. **Resolve critical open decisions** — at minimum MT-D01, MT-D02, MT-D03 (or an explicit decision to defer RLS), MT-D04, MT-D07, MT-D12, MT-D17, MT-D21.
+2. **Resolve the foundation gates** in the [decision crosswalk](../05-decisions/README.md#decision-crosswalk). D-01, D-02, D-03 and D-12 precede dependent ownership/schema work. Record D-05 adoption or explicit deferral, MT-D12/MT-D17 integrity choices and D-06 hosting compatibility for the affected database design. Authentication, repository, grant and support gates are scoped to their implementation paths.
 3. **Align `DATA-MODEL.md` and `SCHEMA-CONVENTIONS.md`** with §6, §13.
 4. **Align `AUTH-AND-AUTHORIZATION.md` and `API-CONVENTIONS.md`** with §8–§10 and §14. Review `SYSTEM-ARCHITECTURE.md` against the application and data-access boundaries in §8.3 and §13.
 5. **Obtain architecture approval before implementing tenant isolation.**
@@ -809,7 +809,7 @@ No application code, Prisma schema, migrations, APIs, or authentication behavior
 | Identity and membership distinct; RBAC and tenancy separate layers | Yes (§9, §10) |
 | Super Admin and Institution Admin boundaries match product scope | Yes (§11) |
 | No unconfirmed modules/roles, billing, or AI added | Yes (§3) |
-| PostgreSQL + Prisma + Supabase considerations; RLS qualified | Yes (§13); verification items flagged |
+| PostgreSQL and Prisma | Confirmed. Hosting and RLS remain pending. |
 | API, repository, jobs, cache, storage, reporting, audit, threats, tests covered | Yes (§14–§25) |
 | Open decisions explicit with statuses | Yes (§26.1) |
 | Code, schema, migrations, APIs, auth, guards modified | **No** — documentation only |
