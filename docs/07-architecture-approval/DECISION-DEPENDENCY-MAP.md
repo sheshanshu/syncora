@@ -39,13 +39,24 @@ flowchart TD
 
 The four selected P0 directions remain pending formal architecture approval. Product direction narrows the candidate choices without authorizing implementation.
 
-- D-01 → D-07 → D-15/D-19 for parent aggregates and explicit compliance grants. Keep D-14 platform support and audit authority independent.
+- D-01 → D-07 → D-15/D-19 for authorized parent aggregates and explicitly approved read-only compliance grants. Keep D-14 platform support independent. The [D-01 Product Owner decisions](P0-DECISION-RESPONSE-WORKSHEET.md#confirmed-product-owner-decisions) distinguish affiliation, the active Primary Administrative Parent designation and grants. D-02 checks effective-time uniqueness and retained history, D-12 retains single structural parentage, and D-03 retains membership isolation. Coordinate D-17 lifecycle with notice and the approved affiliation cutoff, and apply any earlier grant restriction through separate authorization.
 - D-03 → D-04/D-15 → D-19 for hybrid onboarding, explicit independent organization contexts and visibility rules; D-17 supplies cutoff and restart policy. Validate V-02/V-05 before affected integration.
 - D-12 → D-11/D-13 → D-19 for effective-dated scoped assignments and configured approval authority. D-17 handles suspension and reassignment without losing history.
 - D-06 and D-19 candidate configurations feed D-05 proof, not adoption. D-19 enforcement is mandatory independently of RLS. D-06 hosting evidence and D-10 where used feed D-17 retention, export, archive, purge and recovery; no vendor or timing level selected.
 - D-17 lifecycle and D-14 audit/support controls coordinate D-07 revocation, D-15 API semantics and D-19 jobs/caches. A termination export opportunity is a recorded product direction. Reconcile its bounded scope with the earlier deferred general tenant export/restore before enabling it.
 
 See the [P1 matrix](P1-DECISION-DEPENDENCY-MATRIX.md) and [validation acceptance criteria](P1-VALIDATION-ACCEPTANCE-CRITERIA.md).
+
+## Proposed D-01 clarification dependencies
+
+The [eight proposed D-01 clarifications](P0-DECISION-RESPONSE-WORKSHEET.md#eight-proposed-d-01-clarifications) add review dependencies only. They do not authorize implementation.
+
+| Dependency | Review gate |
+| --- | --- |
+| D-01 → D-02 / D-12 | Decide classification, eligibility and the proposed autonomous exception before finalizing cardinality and effective-time rules. D-12 structural parentage stays independent. |
+| D-01 → D-03 / D-19 | Affiliation and classification changes preserve independent memberships and validated organization context. Verify current consent at activation and cancellation ordering without relying on tenant relationship status for authorization. |
+| D-01 → D-07 / D-14 → D-19 | Separate approval, classification and scope review from data grants. Explicitly authorize historical catalogue items, enforce purpose and expiry, and keep platform support separately gated. |
+| D-01 → D-17 / D-19 | Coordinate notice, termination cutoffs, grant expiry, pending work and audits. Historical visibility expiry is independent of retention, archival, purge, legal hold, backup and restore. |
 
 ## Blockers and coordination
 

@@ -94,9 +94,68 @@ The Product Owner retained all nine recommendations with the assessments below. 
 | 8 | Ambiguous program or department scopes | **Approve** | Fail closed on the disputed scope. Require documented interpretation by a reviewer with authority over the affected institutional relationship. Record affected scopes, rationale and effective date. Affiliation scope confers no data access. | Identify the authorized reviewer and how the interpretation is recorded for the affected relationship. |
 | 9 | Withdrawal versus cancellation | **Approve with clarification** | Before both approvals, allow initiator withdrawal or withdrawal of a party's own consent. After both approvals and before activation, use a separate cancellation process with notice to both parties. Prevent activation after effective cancellation, preserve the audit trail and require fresh consent for resubmission. | Define who can authorize cancellation and whether mutual consent is always required. |
 
+## Eight proposed D-01 clarifications
+
+**Proposed Product Owner directions.** The latest assessment recommends accepting all eight proposals. “Approve” below records the assessment of the proposal. The operating parameters remain open, the autonomous exception requires an explicit policy decision, and formal architecture approval remains pending. The [previously confirmed directions](#confirmed-product-owner-decisions), earlier responses and refinement assessments are retained as decision history.
+
+### 1. Escalation authority
+
+**Assessment: Approve.** The institutions jointly appoint a primary and alternate at establishment. Record both identities, jurisdiction, appointment and validity, replacements and grounds for recusal. Preserve referral and decision history. Bilateral agreement remains the normal termination route. Binding adjudication is limited to termination and its effective date. Ownership, data grants and organizational hierarchy are outside the mandate.
+
+### 2. Dispute deadlines
+
+**Assessment: Approve.** The response period starts at verified notice delivery. The escalation period starts when a dispute is recorded or the response period expires. The decision period starts when the authority accepts the referral. Use common defaults and allow documented extensions only. If the primary misses its deadline, refer to the alternate. If the alternate is unavailable, conflicted or misses its own deadline, return to bilateral governance. Keep the affiliation active until a valid termination decision and effective date are recorded. No missed deadline terminates it.
+
+### 3. Minimum notice
+
+**Assessment: Approve.** Measure a common minimum from verified delivery. Define when longer academic or operational handovers apply, including active examinations. Require an authorized initiator, written notice identifying the affiliation, affected scope and proposed effective termination date, delivery evidence, an opportunity to respond and a recorded decision. Any shorter notice needs an explicitly approved authorization procedure. Urgent restriction of a particular grant remains on its separate scoped and audited path.
+
+### 4. No eligible Primary Administrative Parent
+
+**Assessment: Approve with architectural clarification.** The original D-01.3 text says each college must have exactly one active Primary Administrative Parent at any given time. The proposed Case B permits zero active primary assignments after an explicitly approved autonomous transition. That outcome cannot satisfy the original rule if the rule applies to every college at all times. Product must explicitly approve narrowing the invariant before it changes.
+
+| Case at the effective cutoff | Proposed direction |
+| --- | --- |
+| A · College remains affiliated and has an approved successor | End the old primary assignment and start the successor at the same instant. Keep the other affiliations active. Retain assignment history. |
+| B · Final affiliation ends and the college qualifies to operate autonomously | Require explicit approval of the institutional classification transition. At the instant the final affiliation ends, end the active primary assignment and apply the autonomous classification. Preserve historical affiliations and primary assignments, the college’s `organization_id`, ownership and existing records. The transition creates no automatic memberships or grants. |
+| C · Other affiliations remain and none is eligible as primary | Escalate for an explicit Product Owner decision before cutoff. Automatic selection, extension, a gap or an invented fallback state has no authorization. |
+
+**Proposed modeling interpretation for review.** Autonomous describes the institution’s governance classification. The final affiliation separately becomes terminated. It is not proposed as a status of that affiliation. Reviewers must decide whether dated classification history can represent the transition or additional institutional lifecycle states are needed. D-01 cardinality and eligibility checks would become classification-aware, retaining no overlap and exactly one eligible active primary for affiliated colleges, with zero permitted only for an expressly approved autonomous case. Review the effective-time and history constraints under D-02 and D-19. D-12 still gives each non-root unit one same-tenant structural parent. A Primary Administrative Parent is an administrative designation between organizations and does not alter that tree. [Autonomous governance model](../01-product/ROLE-PERMISSION-MATRIX.md#54-autonomous) · [Architecture assessment](P0-ARCHITECTURE-REVIEW-REPORT.md#autonomous-transition-and-the-existing-invariant)
+
+### 5. Historical visibility and retention
+
+**Assessment: Approve.** Retain original ownership. The proposed catalogue covers expressly authorized historical aggregates and relationship audit evidence. For each item record the information category, authorized institution and audience, purpose, visibility expiry, export restrictions and audit requirements. Unlisted information is unavailable by default. Individual-record access requires fresh, purpose-bound, scoped, read-only authorization. The original owner controls underlying retention under a separate schedule. Visibility expiry alone does not trigger archive, deletion or purge.
+
+### 6. Authorized Official lifecycle
+
+**Assessment: Approve.** Permit named, verified substitutes and one level of time-limited, institution-scoped delegation within the grantor’s authority and validity. Further delegation is disabled by default. On expiry or revocation, stop new approval decisions under that authority and reassign pending approvals to a verified successor. Preserve completed decisions under the original official’s identity. Revalidate a completed decision if authority at the time is disputed. Retain the audit trail. A title alone confers no approval authority.
+
+### 7. Ambiguous scope review
+
+**Assessment: Approve.** An explicitly authorized college reviewer may classify its own programs and departments against unambiguous affiliation terms. Any interpretation that changes or expands agreed scope requires both institutions’ authorized representatives. Keep disputed scope unavailable until the interpretation, rationale, affected programs or departments and effective date are recorded. An interpretation grants no data access. No automatic intersection or precedence rule is selected.
+
+### 8. Cancellation before activation
+
+**Assessment: Approve with clarification.** Before both approvals, the initiator may withdraw the unactivated request and either institution may withdraw its own pending consent. After both approvals and before activation, either institution’s authorized representative may formally withdraw that institution’s consent without mutual consent. Notify both institutions, record the cancellation and its effective time, retain the original approvals and cancellation history, and require fresh bilateral consent for resubmission. Activation must check current consent. Cancellation effective before activation must prevent it, including under concurrent operations. After activation, use normal termination rules. The exact ordering semantics and the technical mechanism remain open.
+
+## Open D-01 parameters
+
+All entries are **Open**. No timing values, approver identities or new lifecycle states have been selected.
+
+| Area | Parameters requiring a decision |
+| --- | --- |
+| Escalation authorities | Joint appointment procedure, named primary and alternate, authority validity and jurisdiction, replacements, recusal criteria and referral handoff. |
+| Dispute clocks and fallback | Response, escalation and decision periods, the alternate’s acceptance and decision deadline, authorized extension rules, bilateral fallback owner and recorded outcome. The proposed fallback does not terminate the relationship. |
+| Notice | Minimum notice duration, conditions for longer notice, and the approval authority and evidence for any shorter-notice exception. |
+| Autonomous transition | Eligibility and approving authority, whether and how to narrow D-01.3, representation of dated institutional classification versus relationship termination, any additional lifecycle states, timing and cardinality checks, and an explicit decision for Case C. |
+| Historical access and retention | Catalogue entries, authorized institutions, audiences, purposes, visibility expiry, export limits and audit. Decide underlying retention and its audit separately from visibility. |
+| Delegation and reassignment | Validity and duration, revocation and expiry effects, verified reassignment authority, and the process for disputed completed approvals. |
+| Scope review | Eligible college classifier and bilateral approvers, evidence and review process for ambiguous or changed terms. |
+| Cancellation effective time | Verification of representative authority, effective-time and equal-time semantics, ordering relative to activation, and notification and audit requirements. |
+
 ## Unresolved Product Owner questions
 
-Use the **Remaining clarification** column in the [latest refinement review](#product-owner-review-of-nine-refinements) for current policy questions and technical details. Start with the escalation authority, missed decision deadlines, minimum notice period and exceptions, and grant-cutoff enforcement. The [earlier responses](#product-owner-responses-to-follow-up-questions) and original options below preserve the decision history. The two approvals for establishing an affiliation do not determine who approves termination, a primary-parent designation or a data-access grant.
+Use the [open D-01 parameters](#open-d-01-parameters) for current policy questions and the [architecture review](P0-ARCHITECTURE-REVIEW-REPORT.md#9-technical-validation-requirements) for evidence requirements. The earlier [responses](#product-owner-responses-to-follow-up-questions), [nine refinements](#product-owner-review-of-nine-refinements) and options below preserve decision history. The two approvals for establishing an affiliation do not determine who approves termination, a primary-parent designation or a data-access grant.
 
 ### Original questions and options
 

@@ -38,6 +38,8 @@ The Product Owner retained the [nine D-01 refinements](P0-DECISION-RESPONSE-WORK
 
 See the [remaining D-01 clarifications](P0-DECISION-RESPONSE-WORKSHEET.md#unresolved-product-owner-questions). The latest refinements await their remaining clarifications. Technical design and formal architecture approval remain pending.
 
+**Later proposals for review.** The [eight proposed D-01 clarifications](P0-DECISION-RESPONSE-WORKSHEET.md#eight-proposed-d-01-clarifications) address escalation, deadline clocks, notice, the last eligible primary, historical visibility, delegation, scope interpretation and consent cancellation. The [autonomous transition finding](P0-ARCHITECTURE-REVIEW-REPORT.md#autonomous-transition-and-the-existing-invariant) identifies a proposed exception to D-01.3 rather than a new confirmed baseline. The [open D-01 parameters](P0-DECISION-RESPONSE-WORKSHEET.md#open-d-01-parameters) remain unresolved. The worksheet is the source for proposed wording and product review assessments.
+
 ### D-02 · Option A — Shared PostgreSQL Database and Shared Schema
 
 One PostgreSQL database and a shared schema serve all organizations. `organization_id` identifies ownership for tenant-owned records. Platform, global reference and relationship-owned classifications remain explicit. Appropriate tenant-aware composite keys protect same-organization relationships. The exact D-19 repository mechanism, exceptional relationships, connection pooling, runtime and migration roles, host and recovery targets are technical follow-ups. D-05 RLS remains a separate proof and adoption decision. Tenant-specific export or restoration is not enabled by choosing the shared database.

@@ -21,6 +21,8 @@
 | Global identity and membership schema | D-03 with approved ownership context from D-01. Establish identifiers, linking, status and cardinality. |
 | Unit hierarchy and inherited-scope rules | D-12 and D-01, with approved permission scope. Resolve D-11 before designation/duty assignment storage and D-19 before protected access. |
 
+Before the affected affiliation and classification design can proceed, resolve the [autonomous transition finding](P0-ARCHITECTURE-REVIEW-REPORT.md#autonomous-transition-and-the-existing-invariant) and obtain an explicit decision on the last-eligible-affiliation case. Review eligibility, mandate and notice policy, consent/cancellation ordering, and the proposed historical visibility controls. See the [open D-01 parameters](P0-DECISION-RESPONSE-WORKSHEET.md#open-d-01-parameters). Evidence and formal architecture approval remain outstanding.
+
 ## C · Blocked by specific P1 decisions
 
 | Activity | Prerequisites |
