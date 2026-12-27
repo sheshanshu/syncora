@@ -56,6 +56,8 @@ Accepted ADRs record decisions explicitly established by product direction. Pend
 - **Dependencies** — D-07, D-12
 - **Approval needed** — Approve ownership and permitted parent relationships before finalizing tenant keys.
 
+**Product Owner Adopted, formal approval pending.** The [D-01 worksheet](../07-architecture-approval/P0-DECISION-RESPONSE-WORKSHEET.md#adopted-a-03-and-a-05-decisions) records the case-specific primary-parent exception and the newly adopted primary adjudicator acceptance period and alternate referral. The [clarification register](../07-architecture-approval/P0-DECISION-RESPONSE-WORKSHEET.md#a-03-and-a-05-clarification-register) separates adopted rules from proposed exits, expiry and reappointment treatment. ADR-003 and D-01 formal status remain Pending Approval. Technical Validation Not Run.
+
 ### D-02
 
 **Database isolation strategy**

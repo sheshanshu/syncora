@@ -27,4 +27,17 @@
 | Review references become stale | Low | Record exact reviewed snapshot and link each signed-off outcome to the canonical ID and ADR. | Product + Architecture | [Decision crosswalk](../05-decisions/README.md#decision-crosswalk) |
 | Cryptographic purge failure | Critical | Validate hold and retention gates, approved key-management/erasure evidence, backup expiry and restore restrictions. Neither row deletion nor an unverified key operation proves unrecoverability. Retain minimal purge evidence. | Security / Infrastructure / Operations | D-17, D-06, D-10 · [V-06 acceptance criteria](P1-VALIDATION-ACCEPTANCE-CRITERIA.md#v-06--suspension-revocation-asynchronous-processing-and-recovery) |
 
+## Risks from the proposed D-01 clarifications
+
+These items are for design review. See the [eight proposed D-01 clarifications](P0-DECISION-RESPONSE-WORKSHEET.md#eight-proposed-d-01-clarifications).
+
+| Risk | Severity | Mitigation and required evidence | Review owner |
+| --- | --- | --- | --- |
+| No available or authorized adjudicator | High | Record primary and alternate validity, recusal and replacement. Exercise unavailability and verify that a return to bilateral governance preserves affiliation and audit history. | Product + Architecture |
+| Wrong notice or deadline outcome | High | Verify evidence of delivery, three clock triggers, documented extensions, alternate handoff and a missed alternate deadline. No clock expires an affiliation by itself. | Product + Operations |
+| Invalid primary-parent cardinality during an autonomous transition | High | Approve the invariant exception first. Verify same-instant cutoff, eligibility, classification history, no overlap or unauthorized gap, and the separate treatment of a still-affiliated college. | Product + Architecture |
+| Historical visibility persists or exceeds approved scope | Critical | Fail closed outside the authorized catalogue and check purpose, expiry, audience and export scope. Verify fresh compliance authorization, continued original ownership and separate retention and backup obligations. | Security + Operations |
+| Stale consent activates an affiliation after effective cancellation | High | Verify current consent at activation and one valid outcome under concurrent cancellation, activation, retry and resubmission. Preserve notifications, effective order and both approval histories. | Architecture + Security |
+| Revoked or over-delegated official still decides, or scope interpretation expands authority | High | Verify one-level delegation, reassignment and provenance, and distinction between college classification and bilateral scope changes. Prove that interpretation never creates a grant. | Product + Security |
+
 Reviewers should record any residual risk they accept, the affected decision, the evidence reviewed and the approval condition.
