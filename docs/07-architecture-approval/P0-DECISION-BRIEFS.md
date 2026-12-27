@@ -19,6 +19,8 @@
 
 **Approval and evidence.** The [approved D-01 directions](P0-DECISION-RESPONSE-WORKSHEET.md#product-owner-approval-of-the-eight-d-01-directions), [operating parameters](P0-DECISION-RESPONSE-WORKSHEET.md#approved-d-01-operating-parameters) and [five approved policy details](P0-DECISION-RESPONSE-WORKSHEET.md#five-approved-d-01-policy-details) record Product Owner policy. ADR-003 and formal architecture approval remain pending. Technical validation has not been executed. See the [D-01 validation test plan](D01-VALIDATION-TEST-PLAN.md) and [remaining parameters](P0-DECISION-RESPONSE-WORKSHEET.md#open-d-01-parameters). The [C-01 and ownership-key findings](P0-ARCHITECTURE-REVIEW-REPORT.md#5-known-contradictions) remain open for formal reconciliation.
 
+**Subsequent policy adoption.** The [adopted A-03 and A-05 decisions](P0-DECISION-RESPONSE-WORKSHEET.md#adopted-a-03-and-a-05-decisions) define separately authorized bilateral revision, a case-specific bounded primary exception and a primary non-acceptance clock with automatic alternate referral. The [clarification register](P0-DECISION-RESPONSE-WORKSHEET.md#a-03-and-a-05-clarification-register) retains unsettled roles, timing, exits and proposed expiry treatment. The normal exactly-one rule and narrow autonomous exception remain in force outside the adopted case-specific exception. Architecture and Security review remain pending.
+
 ## D-02 · Database isolation strategy
 
 [Canonical decision](../05-decisions/README.md#d-02) · [ADR-004](../05-decisions/ADR-004-DATABASE-ISOLATION.md) · [Physical model comparison](../03-architecture/MULTI-TENANCY.md#52-decision-adg-2--database-isolation-strategy)

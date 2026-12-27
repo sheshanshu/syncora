@@ -191,6 +191,58 @@ The Product Owner retained all nine recommendations with the assessments below. 
 
 See the [validation checklist for the six recommendations](P0-ARCHITECTURE-REVIEW-REPORT.md#validation-for-the-approved-d-01-recommendations). The current approval does not select a schema, clock implementation, concurrency mechanism or RLS adoption outcome.
 
+## Adopted A-03 and A-05 decisions
+
+The Product Owner adopted the following directions in the **Finalize D-01 Product Owner Decisions and Prepare Syncora for Technical Architecture and Security Validation** instruction for this update. The original approved policies and tabletop evidence remain on record. Formal architecture approval remains pending.
+
+### A-03 · No eligible Primary Administrative Parent
+
+**Status.** Product Owner Adopted · Clarification Required · Architecture Review Pending · Security Review Pending · Technical Validation Not Run. Formal approval remains pending under [D-01](../05-decisions/README.md#d-01).
+
+**Rationale.** Preserve continuity for existing students and the college's independent ownership while obtaining explicit authority for a bounded exception. This is a case-specific governance decision. It creates no standing waiver or self-service lifecycle status.
+
+1. **Preferred bilateral revision.** Before the original binding termination date, the college and outgoing Primary Administrative Parent may execute a separately authorized bilateral agreement. Both explicitly confirm the revised date. Record the transition justification, both approvals and timestamps. No automatic extension is permitted. The permission matrix describes institution scope, roles and explicit delegation. No approved `affiliation.manage` or `affiliation.approve` permission or named workflow was found. Map the approval authority through A03-C01 and A03-C02.
+2. **Secondary bounded exception.** `PRIMARY_PARENT_EXCEPTION` is the adopted policy label for an individual exception. Require all of the following before the original binding termination date: no active affiliation qualifies as primary, bilateral revision is unavailable or declined, formal governance authorization is recorded, at least one valid active program-scoped affiliation remains, and a named Exception Owner is assigned. The maximum is **90 calendar days from the original binding termination date**. No automatic renewal.
+3. **Operating limits.** Existing cohorts continue. Freeze new student and program intake. Institution-wide roll-up reports enter `GOVERNANCE_HOLD`. Keep college ownership, `organization_id`, existing memberships and tenant boundaries intact. The exception creates no automatic membership or grant. Affiliation-dependent grant cutoff and independent authorization still apply.
+4. **Proposed exits for confirmation.** Require a verified event. Candidates are a bilaterally confirmed newly eligible primary, a separately authorized bilateral revision, or verified re-onboarding under an approved autonomous/independent classification. A03-C03 must settle whether revision after the original date is permitted. A03-C04 must reconcile re-onboarding and a remaining program affiliation with the existing final-affiliation autonomous rule.
+5. **Proposed expiry.** `RESTRICTED_GOVERNANCE_LOCK` is a candidate destination if the exception expires without an approved exit. Proposed effects are read-only existing records, exports only under approved retention/export policy, and continued blocks on admissions, program setup and cross-tenant expansions. A03-C05 must settle whether a lifecycle state exists and its exact effects. The 90-day maximum is adopted. This destination and its mechanics are not approved.
+
+**Dependencies and review.** D-02 and D-12 review dated invariants, affiliations versus internal hierarchy and valid transitions. D-03 and D-19 preserve identity, memberships and independently validated tenant context. D-07/D-14 govern grants, reporting and exceptional access, and D-17 governs retention, exports and recovery. Architecture/Database review authority, expiry and non-overlap. Security/Operations review cohort continuity, intake/report restrictions, audit, queued work and scoped access. The [validation addendum](D01-VALIDATION-TEST-PLAN.md#criteria-added-after-tabletop-execution) defines evidence needed for this path.
+
+### A-05 · Primary Adjudicator non-acceptance
+
+**Status.** Product Owner Adopted · Clarification Required · Architecture Review Pending · Security Review Pending · Technical Validation Not Run. Formal approval remains pending under [D-01](../05-decisions/README.md#d-01).
+
+**Rationale.** Give the primary referral a bounded acceptance period, then move to the named alternate without waiting indefinitely for the primary to accept.
+
+| Stage | Business days | Policy provenance |
+| --- | ---: | --- |
+| Receiving institution response | 10 | Previously approved from verified notice delivery. |
+| Escalation | 5 | Previously approved from recorded dispute or response expiry. |
+| Primary acceptance | 5 | **Newly adopted in this update.** Keep referral dispatch as the adopted trigger pending A05-C01. |
+| Primary decision | 15 | Previously approved from primary acceptance. |
+| Alternate acceptance | 5 | Previously approved. |
+| Alternate decision | 15 | Previously approved from alternate acceptance. |
+
+An explicit primary decline, recusal or acceptance timeout automatically triggers and dispatches the alternate referral. Preserve the referral, decision and notification history. The established primary decision-timeout path still applies when the primary accepted but does not decide. If the alternate declines or times out, the existing bilateral fallback applies. `ADJUDICATION_STALLED_REAPPOINTMENT` is a **proposed** refinement for notifying both institutions' authorized officials, pursuing joint reappointment or authorized statutory/regulatory escalation, and retaining the dispute without silently deciding it. **Five business days for reappointment is proposed and requires explicit Product Owner confirmation.** Neither stall nor timeout sets an effective termination date.
+
+**Dependencies and review.** D-01 authority and effective dates, D-17 lifecycle and recovery, D-19 context and queued effects, and D-07/D-14 grant and audit access remain separate. Architecture and Operations must establish the calendar, dispatch and verified delivery evidence, idempotent referral handoff and fallback history. Security reviews actor authority, limited mandate and scoped audit. The [validation addendum](D01-VALIDATION-TEST-PLAN.md#criteria-added-after-tabletop-execution) covers these branches.
+
+### A-03 and A-05 clarification register
+
+| ID | Status and decision needed | Review owner and boundary |
+| --- | --- | --- |
+| A03-C01 | **Clarification Required.** Is both College Institution Admin and Governing Authority approval mandatory, or does one decide while the other provides supporting authorization? Confirm who can approve the bilateral revision and the exception. | Product Owner + Governance, with Security mapping explicit scope. [Permission scope and delegation](../01-product/ROLE-PERMISSION-MATRIX.md#6-scope-model) establish general boundaries without defining these new authorities. |
+| A03-C02 | **Clarification Required.** Define who appoints and verifies a Compliance/Governance Officer, qualification and validity, and whether the officer verifies evidence or can approve. | Product Owner + Governance + Security. Titles convey no approval authority. |
+| A03-C03 | **Clarification Required.** Is bilateral revision after the original cutoff a valid exit during the exception? If so, define authority, timing and whether a terminated relationship can be addressed without rewriting history. | Product Owner + Architecture + Operations. The adopted preferred revision is pre-cutoff. The proposed exit supplies no post-cutoff authority. |
+| A03-C04 | **Clarification Required.** Confirm whether the existing case-specific Product Owner approval and autonomous-readiness checklist suffice for the proposed exception exit, or separate re-onboarding authority/evidence is needed. Resolve eligibility if the required program affiliation remains active. | Product Owner + Architecture + Operations. The existing zero-primary autonomous rule applies when the final affiliation ends. |
+| A03-C05 | **Clarification Required.** Decide whether `RESTRICTED_GOVERNANCE_LOCK` is an institutional state at all. Define users, allowed operations, pending approvals, jobs, exports and authorized restoration of operations. | Product Owner + Architecture + Security + Operations. Review against D-17 lifecycle and retention and D-19 enforcement before designing or testing a lock. |
+| A03-C06 | **Source verified, lock policy open.** [Q15](P1-DECISION-RESOLUTION-PLAN.md#q15) covers a termination export window, read-only archive and D-17 retention/recovery. It does not authorize a governance-lock state, its audience or an export through it. Use Q15 for the retention/export boundary and require A03-C05 for lock-specific rules. | Operations + Security verify the actual retention and export policy. |
+| A05-C01 | **Clarification Required.** Dispatch remains the adopted primary acceptance trigger until Product Owner changes it. Verified delivery better establishes opportunity to respond, but needs a decision and an explicit failed-delivery/fallback policy. Successful prompt delivery makes the difference small. Delayed delivery can consume the dispatch-based window. Failed delivery or unavailability can expire it before receipt. Duplicate dispatch and retries must preserve a single logical referral and cannot restart a clock unless policy authorizes it. Agree the authoritative event and replay evidence. | Product Owner + Architecture + Operations. Review both clock choices using synthetic dispatch, delivery and timeout scenarios. |
+| A05-C02 | **Clarification Required.** Decide who may initiate statutory/regulatory escalation after alternate non-acceptance: either institution's authorized official, both jointly, or a previously designated escalation authority. Confirm the proposed reappointment window and destination. | Product Owner + Governance + Operations. No external authority or approved reappointment duration is identified. |
+| A05-C03 | **Clarification Required.** Determine whether `TERMINATION_PENDING` is a state, a dispute label or neither. Review how it interacts with valid binding dates, affiliation validity, primary cardinality and grant expiry. | Product Owner + Architecture + Security + Operations. Existing policy keeps affiliation active pending a valid decision and date, and forbids automatic extension past a binding cutoff. A stall must not extend ownership, affiliation or grants indefinitely. |
+| A05-C04 | **Source verified, integrity design open.** [Q17](P1-DECISION-RESOLUTION-PLAN.md#q17) is the scoped audit visibility and evidence-retention reference. [Multi-Tenancy §21](../03-architecture/MULTI-TENANCY.md#21-audit-logging) describes a proposed append-only control for application roles. Neither establishes an approved immutable storage design or demonstrates tamper resistance. | Security + Operations verify integrity, actor/scope attribution, read authority, export and retention evidence. |
+
 ## Open D-01 parameters
 
 These items remain **Open**. The approved durations and [five policy details](#five-approved-d-01-policy-details) are settled. Record case-specific decisions, assignments and evidence before applying the policy.
