@@ -64,6 +64,8 @@ Case state and the audit sink are in memory. Authentication and DTO failures hap
 
 `pnpm test:v06` runs a PostgreSQL-backed job and effect fixture. Work revalidates the current authority generation, membership, user, organization and read permission inside the final effect transaction. The tests cover membership and organization suspension, affiliation-dependent grant revocation, invalidation of cached access and expiring fixture links, and reviewed reactivation with a fresh generation. They also exercise revocation during preparation, a revocation after commit, simulated worker restart, one durable receipt across concurrent retries, and append-only permissions for the fixture audit role.
 
+Database triggers advance the fixture lifecycle version on membership status or permission changes and tenant status changes. Cache bindings, links and jobs retain the membership, acting tenant and owner tenant versions from issuance. Reactivation requires a fresh binding, and queued jobs from before the version migration are blocked because their original versions are unavailable. The regression tests keep the cache and link expiry clocks fixed during each suspend/reactivate cycle and leave the old job pending until reactivation before testing it.
+
 A separate network-disabled PostgreSQL 17.9 service receives a custom-format dump of only the synthetic `v06` schema. The restore test verifies the database marker and lack of a TCP listener before restoring. It reconciles a verified post-snapshot revocation and completion receipt in quarantine, then replays the reconciliation to check idempotency. The restored records retain their source owners. The restore probe runs through Compose. The portable Windows profile skips that probe. [PostgreSQL backup and restore](https://www.postgresql.org/docs/17/app-pgdump.html) · [PostgreSQL restore options](https://www.postgresql.org/docs/17/app-pgrestore.html)
 
 The cache, file links and worker interruption are synthetic adapters. The effect boundary is a candidate fixture rule. Production queue providers, real files, exports and archive policy, external delivery reconciliation, tenant-specific restore, key management and service-level recovery objectives require separate review and evidence. Timings cover the small local fixture. Formal approval remains pending. [V-06 acceptance criteria](../../docs/07-architecture-approval/P1-VALIDATION-ACCEPTANCE-CRITERIA.md#v-06--suspension-revocation-asynchronous-processing-and-recovery)
@@ -95,6 +97,12 @@ pnpm db:reset
 For subsequent runs, restart the same cluster using the `pg_ctl` start command and select the portable target again. Stop it with `& (Join-Path $bin 'pg_ctl.exe') -D $data -m fast -w stop`. After it stops, the ignored `.local/portable` directory can be discarded. Clear `SYNCORA_HARNESS_POSTGRES` before using Compose.
 
 ## Execution evidence
+
+### V-06 reactivation regression on Docker Compose
+
+All four migrations applied on PostgreSQL 17.9. V-01 through V-06 passed all 165 cases (37 V-01, 19 V-02, 55 V-03, 19 V-04 including PgBouncer, 20 V-05, and 15 V-06), with zero failures or skips. The four new lifecycle cases covered membership and tenant reactivation and reactivation of either tenant involved in a grant. Each case denied the old cache binding, rejected the old link, and blocked the pre-suspension job after reactivation. Fresh authorized work and unrelated access remained available.
+
+Compose removed all three containers and the project network, and both published ports refused connections. Logs and result JSON are in the ignored `.results/v06-reactivation-compose/` directory.
 
 ### V-01 through V-06 on Docker Compose
 

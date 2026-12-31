@@ -114,6 +114,55 @@ describe('V-06 suspension and revocation', () => {
     expect(await fixture.run('approved-new-intent')).toBe('completed');
   });
 
+  test.each([
+    { label: 'membership', actor: 'a', authority: 'member-a', member: 'x-a', tenant: undefined, owner: 'org-a' },
+    { label: 'tenant', actor: 'a', authority: 'member-a', member: undefined, tenant: 'org-a', owner: 'org-a' },
+    { label: 'grant owner tenant', actor: 'b', authority: 'grant-a-to-b', member: undefined, tenant: 'org-a', owner: 'org-a' },
+    { label: 'grant recipient tenant', actor: 'b', authority: 'grant-a-to-b', member: undefined, tenant: 'org-b', owner: 'org-a' },
+  ] as const)('reactivating the $label cannot revive an old cache entry, link, or queued job', async (scenario) => {
+    const context = scenario.actor === 'a' ? a : b;
+    const unaffected = scenario.tenant === 'org-b' ? a : b;
+    const otherBinding = await fixture.bind(unaffected, unaffected === a ? 'member-a' : 'member-b');
+    const old = await fixture.bind(context, scenario.authority);
+    const staleJob = 'stale-' + randomUUID();
+    expect(await fixture.cachedRead(context, old)).toEqual({ content: 'A confidential fixture', hit: false });
+    expect((await fixture.cachedRead(context, old)).hit).toBe(true);
+    const handle = await fixture.issueLink(context, old);
+    expect(await fixture.download(context, handle)).toBe('A confidential fixture');
+    expect(await fixture.enqueue(context, old, staleJob)).toBe(true);
+
+    const updateStatus = (status: 'SUSPENDED' | 'ACTIVE') => scenario.member
+      ? db.organizationMembership.update({ where: { id: scenario.member }, data: { status } })
+      : db.organization.update({ where: { id: scenario.tenant }, data: { status } });
+    await updateStatus('SUSPENDED');
+    await expect(fixture.cachedRead(context, old)).rejects.toThrow('Authority unavailable');
+    await expect(fixture.download(context, handle)).rejects.toThrow('File unavailable');
+    await db.$executeRaw`
+      UPDATE v06.documents SET content = 'Updated after suspension' WHERE owner = ${scenario.owner} AND id = 'shared'
+    `;
+    await updateStatus('ACTIVE');
+
+    const refreshedContext = await resolveOrganizationContext(db, 'x', context.organizationId);
+    const fresh = await fixture.bind(refreshedContext, scenario.authority);
+    expect(fresh.generation).toBe(old.generation);
+    expect(fresh).not.toEqual(old);
+    expect(await db.$queryRaw`SELECT state FROM v06.jobs WHERE id = ${staleJob}`).toEqual([{ state: 'pending' }]);
+    await expect(fixture.cachedRead(refreshedContext, old)).rejects.toThrow('Authority unavailable');
+    await expect(fixture.download(refreshedContext, handle)).rejects.toThrow('File unavailable');
+    expect(await new LifecycleHarness(db).run(staleJob)).toBe('blocked');
+    expect(await effects()).toEqual([]);
+    await expect(fixture.enqueue(refreshedContext, fresh, staleJob)).rejects.toThrow('Job unavailable');
+
+    expect(await fixture.cachedRead(refreshedContext, fresh)).toEqual({ content: 'Updated after suspension', hit: false });
+    expect(await fixture.download(refreshedContext, await fixture.issueLink(refreshedContext, fresh)))
+      .toBe('Updated after suspension');
+    const freshJob = 'fresh-' + randomUUID();
+    expect(await fixture.enqueue(refreshedContext, fresh, freshJob)).toBe(true);
+    expect(await fixture.run(freshJob)).toBe('completed');
+    expect(await effects()).toEqual([{ job: freshJob, owner: scenario.owner }]);
+    expect((await fixture.cachedRead(unaffected, otherBinding)).content).toBeTruthy();
+  });
+
   test('download uses the bound actor and scope, expires at the boundary, and is lost on worker restart', async () => {
     const binding = await fixture.bind(a, 'member-a');
     const handle = await fixture.issueLink(a, binding);

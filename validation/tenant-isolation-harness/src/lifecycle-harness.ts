@@ -8,11 +8,18 @@ type Authority = {
   id: string; owner: string; resource: string; organization: string; membership: string; actor: string;
   status: 'active' | 'suspended' | 'revoked'; generation: number;
 };
-type Job = {
-  id: string; authority: string; owner: string; generation: number; state: 'pending' | 'blocked' | 'completed';
+type SubjectEpochs = {
+  membership_epoch: number; organization_epoch: number; owner_epoch: number;
 };
-type Binding = { authority: string; generation: number };
+type Binding = SubjectEpochs & { authority: string; generation: number };
+type Job = Binding & { id: string; owner: string; state: 'pending' | 'blocked' | 'completed' };
 type Link = Binding & { expires: number };
+
+function sameBinding(left: Binding, right: Binding) {
+  return left.authority === right.authority && left.generation === right.generation &&
+    left.membership_epoch === right.membership_epoch && left.organization_epoch === right.organization_epoch &&
+    left.owner_epoch === right.owner_epoch;
+}
 
 export class LifecycleHarness {
   private readonly cache = new Map<string, { content: string; expires: number }>();
@@ -27,26 +34,35 @@ export class LifecycleHarness {
   }
 
   private async activeMembership(tx: Prisma.TransactionClient, actor: string, membership: string, organization: string,
-    requireRead = false) {
-    const [active] = await tx.$queryRaw<{ id: string }[]>`
-      SELECT m.id FROM organization_memberships m
+    requireRead = false, owner = organization) {
+    const [active] = await tx.$queryRaw<SubjectEpochs[]>`
+      SELECT m.lifecycle_epoch AS membership_epoch, o.lifecycle_epoch AS organization_epoch,
+             owned.lifecycle_epoch AS owner_epoch
+      FROM organization_memberships m
       JOIN organizations o ON o.id = m.organization_id
       JOIN users u ON u.id = m.user_id
+      JOIN organizations owned ON owned.id = ${owner}
       WHERE m.id = ${membership} AND o.id = ${organization} AND u.id = ${actor}
-        AND m.status = 'ACTIVE' AND o.status = 'ACTIVE' AND u.status = 'ACTIVE'
+        AND m.status = 'ACTIVE' AND o.status = 'ACTIVE' AND owned.status = 'ACTIVE' AND u.status = 'ACTIVE'
         AND (NOT ${requireRead} OR 'READ' = ANY(m.permissions))
-      FOR SHARE OF m, o, u
+      FOR SHARE OF m, o, u, owned
     `;
-    return active !== undefined;
+    return active;
+  }
+
+  private async activeScope(tx: Prisma.TransactionClient, id: string, context?: OrganizationContext) {
+    const scope = await this.authority(tx, id);
+    if (!scope || scope.status !== 'active' ||
+        (context && (context.userId !== scope.actor || context.membershipId !== scope.membership ||
+          organizationScope(context).organizationId !== scope.organization))) return undefined;
+    const epochs = await this.activeMembership(tx, scope.actor, scope.membership, scope.organization, true, scope.owner);
+    if (!epochs) return undefined;
+    return { scope, binding: { authority: id, generation: scope.generation, ...epochs } };
   }
 
   private async current(tx: Prisma.TransactionClient, binding: Binding, context?: OrganizationContext) {
-    const scope = await this.authority(tx, binding.authority);
-    if (!scope || scope.status !== 'active' || scope.generation !== binding.generation ||
-        (context && (context.userId !== scope.actor || context.membershipId !== scope.membership ||
-          organizationScope(context).organizationId !== scope.organization)) ||
-        !(await this.activeMembership(tx, scope.actor, scope.membership, scope.organization, true))) return undefined;
-    return scope;
+    const active = await this.activeScope(tx, binding.authority, context);
+    return active && sameBinding(active.binding, binding) ? active.scope : undefined;
   }
 
   private record(tx: Prisma.TransactionClient, event: string, scope: Authority, subject: string, actor = scope.actor) {
@@ -58,10 +74,9 @@ export class LifecycleHarness {
 
   async bind(context: OrganizationContext, id: string): Promise<Binding> {
     return this.db.$transaction(async (tx) => {
-      const scope = await this.authority(tx, id);
-      const binding = { authority: id, generation: scope?.generation ?? 0 };
-      if (!(await this.current(tx, binding, context))) throw new ForbiddenException('Authority unavailable');
-      return binding;
+      const active = await this.activeScope(tx, id, context);
+      if (!active) throw new ForbiddenException('Authority unavailable');
+      return active.binding;
     });
   }
 
@@ -73,7 +88,7 @@ export class LifecycleHarness {
           !(await this.activeMembership(tx, context.userId, context.membershipId, organization)) ||
           scope.status === 'revoked' || scope.status === status ||
           (status === 'active' && (scope.status !== 'suspended' || !reviewed ||
-            !(await this.activeMembership(tx, scope.actor, scope.membership, scope.organization, true))))) {
+            !(await this.activeMembership(tx, scope.actor, scope.membership, scope.organization, true, scope.owner))))) {
         throw new ForbiddenException('Lifecycle transition unavailable');
       }
       await tx.$executeRaw`UPDATE v06.authority SET status = ${status}, generation = generation + 1 WHERE id = ${id}`;
@@ -93,7 +108,7 @@ export class LifecycleHarness {
     return this.db.$transaction(async (tx) => {
       const scope = await this.current(tx, binding, context);
       if (!scope) throw new ForbiddenException('Authority unavailable');
-      const key = scope.id + ':' + scope.generation;
+      const key = [scope.id, binding.generation, binding.membership_epoch, binding.organization_epoch, binding.owner_epoch].join(':');
       const cached = this.cache.get(key);
       if (cached && this.now < cached.expires) return { content: cached.content, hit: true };
       const content = await this.content(tx, scope);
@@ -126,14 +141,14 @@ export class LifecycleHarness {
       const scope = await this.current(tx, binding, context);
       if (!scope) throw new ForbiddenException('Authority unavailable');
       const inserted = await tx.$executeRaw`
-        INSERT INTO v06.jobs (id, authority, owner, generation)
-        VALUES (${id}, ${scope.id}, ${scope.owner}, ${scope.generation}) ON CONFLICT (id) DO NOTHING
+        INSERT INTO v06.jobs (id, authority, owner, generation, membership_epoch, organization_epoch, owner_epoch)
+        VALUES (${id}, ${scope.id}, ${scope.owner}, ${scope.generation},
+                ${binding.membership_epoch}, ${binding.organization_epoch}, ${binding.owner_epoch})
+        ON CONFLICT (id) DO NOTHING
       `;
       if (!inserted) {
-        const [same] = await tx.$queryRaw<{ id: string }[]>`
-          SELECT id FROM v06.jobs WHERE id = ${id} AND authority = ${scope.id} AND generation = ${scope.generation}
-        `;
-        if (!same) throw new ForbiddenException('Job unavailable');
+        const [existing] = await tx.$queryRaw<Job[]>`SELECT * FROM v06.jobs WHERE id = ${id}`;
+        if (!existing || !sameBinding(existing, binding)) throw new ForbiddenException('Job unavailable');
       } else {
         await this.record(tx, 'queued', scope, id);
       }

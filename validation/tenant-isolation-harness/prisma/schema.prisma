@@ -26,6 +26,7 @@ model Organization {
   id          String                   @id
   name        String
   status      Status                   @default(ACTIVE)
+  lifecycleEpoch Int                   @default(dbgenerated("nextval('v06.subject_epoch'::regclass)")) @map("lifecycle_epoch")
   createdAt   DateTime                 @default(now()) @map("created_at")
   updatedAt   DateTime                 @updatedAt @map("updated_at")
   memberships OrganizationMembership[]
@@ -52,6 +53,7 @@ model OrganizationMembership {
   userId         String         @map("user_id")
   status         Status         @default(ACTIVE)
   permissions    Permission[]   @default([])
+  lifecycleEpoch Int             @default(dbgenerated("nextval('v06.subject_epoch'::regclass)")) @map("lifecycle_epoch")
   createdAt      DateTime       @default(now()) @map("created_at")
   updatedAt      DateTime       @updatedAt @map("updated_at")
   organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
