@@ -85,10 +85,22 @@ For each item, record approved, approved with conditions, deferred or rejected o
 | D-17 cutoff and recovery | Production effect boundary, retention and recovery | Approve in-flight cutoff, retry and external-effect rules, retention and recovery objectives. Review representative restore and reconciliation evidence. The quarantined fixture snapshot leaves production recovery and retention obligations open. | Product Owner, Architecture, Security, Infrastructure, Operations | Pending |
 | Reviewer disposition and approval | Architecture baseline | Assign accountable reviewers, map test evidence to the reviewed revision and criteria, and record unresolved or deferred work with its gate. Record formal outcomes only after sign-off. [Readiness checklist](P1-APPROVAL-READINESS-CHECKLIST.md) | Product Owner, Architecture, Security, Database, Infrastructure, Operations | Pending |
 
+## First development slice — Product Owner scope decision
+
+The Product Owner approved a foundation-only first slice contingent on formal architecture baseline sign-off. The agreed scope is pnpm workspace tooling and CI, public non-sensitive Next.js and NestJS shells, and framework-independent shared TypeScript utilities and synthetic contracts.
+
+The scope excludes login and session handling, protected routes or pages, tenant persistence and context, and production integrations.
+
+| Remaining gate | Evidence or decision required | Status |
+| --- | --- | --- |
+| Formal architecture baseline | Accountable reviewers accept the applicable evidence and explicitly gate outstanding dependencies. Record the signed baseline revision, conditions and approving owners. | Pending |
+| Foundation implementation | Record separate explicit implementation authorization for the agreed scope after formal baseline sign-off. | Pending |
+| First protected slice | Approve its exact scope separately. Resolve applicable D-01/D-02/D-03/D-12 ownership and schema decisions, D-04/D-15/D-19 session, API and tenant access contracts, and relevant D-17 cutoffs and evidence. | Pending |
+
 ## Implementation authorization
 
-**Status pending.** Record the exact authorized scope and approving authority separately from baseline approval. The [implementation readiness rules](IMPLEMENTATION-READINESS.md) limit an initial foundation scope to tooling and public, non-sensitive shells. Protected work requires its applicable ownership, schema, session, repository and lifecycle decisions.
+**Status pending.** Record the authorized work and approving authority separately from the Product Owner's scope decision and formal baseline approval. Apply the [implementation readiness rules](IMPLEMENTATION-READINESS.md) to any later protected work.
 
 | Approved work category or explicit restriction | Applicable decisions | Authority and supporting record |
 | --- | --- | --- |
-| Implementation authorization pending | Applicable P0 and P1 decisions and their feature-specific gates | Separate explicit authorization required |
+| Foundation-only first slice. Implementation authorization pending. | Formal baseline sign-off, followed by separate explicit authorization | Conditional Product Owner scope approval recorded above. Implementation authorization remains pending. |

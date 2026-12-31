@@ -80,15 +80,22 @@
 - [ ] Assemble and review evidence against the current snapshot. Resolve or explicitly gate pending dependencies and record formal outcomes and conditions only after authorized reviewer sign-off.
 - [ ] Keep D-05 Proof of Concept Required before adoption; keep all other P1 decisions and the four recorded P0 selections in their existing formal states until authorized evidence is recorded.
 
+## First development slice — Product Owner scope decision
+
+- [x] Record the Product Owner's approval of a foundation-only first slice, contingent on formal architecture baseline sign-off. The agreed scope is pnpm workspace tooling and CI, public non-sensitive Next.js and NestJS shells, and framework-independent shared TypeScript utilities and synthetic contracts.
+- [ ] Record formal baseline sign-off against a named revision after the accountable reviewers accept the applicable evidence and explicitly gate outstanding dependencies.
+- [ ] Obtain and record separate implementation authorization for the foundation-only scope after baseline sign-off.
+
+The first slice excludes login and session handling, protected routes or pages, tenant persistence and context, and production integrations. A protected slice requires a separately approved scope and the schema, session, authorization and lifecycle gates below. [Implementation readiness](IMPLEMENTATION-READINESS.md)
+
 ## Implementation readiness — separate authorization required
 
 - [ ] Relevant P0/P1 outcomes recorded with accountable approvers, verified evidence, conditions and affected work. No staging of an unapproved outcome as accepted.
-- [ ] Obtain separate authorization for the exact scope of implementation, even if an architecture direction is approved.
-- [ ] Limit any initial foundation authorization to repository tooling and public, non-sensitive Next.js and NestJS shells. Record the protected slice under its applicable schema, session and lifecycle gates. [Implementation readiness](IMPLEMENTATION-READINESS.md)
+- [ ] Record the exact scope and authority for any protected slice separately from the foundation-only scope.
 - [ ] Before schema design: finalize affected ownership, tenant integrity, membership and hierarchy. Apply D-04/D-07/D-11/D-13/D-17 only where the particular affected structures require them.
 - [ ] Before protected APIs and frontend authentication: approve D-04/D-15/D-19 and lifecycle cutoffs, confirm per-route resource and role policy, and validate explicit switching and failure/response semantics.
 - [ ] Before exceptional access: approve D-07 institutional grants or D-14 platform support separately. Confirm authority, grant expiry/revocation, concealment and evidence.
 - [ ] Before production: approve D-06 hosting, D-17 retention/recovery, relevant deployment and runtime evidence, and RLS adoption/explicit deferral. Resolve D-08/D-09/D-10 only for integrations actually enabled.
 - [ ] If a decision is deferred, record the blocked functionality without silently deferring any confirmed module. No fallback to unrestricted queries, global membership authority, implicit hierarchy/title permissions, or standing platform record access.
 
-**Current readiness.** Local V-01 through V-06 fixture validation is recorded. Reviewer acceptance, formal architecture approval and separate implementation authorization remain pending.
+**Current readiness.** Local V-01 through V-06 fixture validation and conditional Product Owner scope approval are recorded. Reviewer acceptance, formal architecture baseline sign-off and separate implementation authorization remain pending.
