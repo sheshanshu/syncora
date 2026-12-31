@@ -91,10 +91,23 @@ The Product Owner approved a foundation-only first slice contingent on formal ar
 
 The scope excludes login and session handling, protected routes or pages, tenant persistence and context, and production integrations.
 
+### Foundation-only sign-off roles and evidence
+
+Record each accountable reviewer by name, the evidence reference, the disposition and date, and any scope limits. Assign the separate implementation authorizer when recording the baseline outcome.
+
+| Role | Required evidence or decision | Reviewer and disposition |
+| --- | --- | --- |
+| Product Owner | Confirm the conditionally accepted foundation scope against the named baseline revision, product scope and permission matrix. Confirm the boundary for later protected work. | Formal Product sign-off pending. |
+| Architecture | Identify the immutable baseline revision, reviewed documents and exceptions. Confirm workspace and module boundaries, the public web and API shells, and shared synthetic contracts. Map the fixture results to applicable criteria and record deferral conditions. | Formal Architecture sign-off pending. |
+| Security | Review proposed CI credentials, public routes, synthetic data, and log and error handling. Record the gates for authentication, tenant context and protected access. | Scoped disposition pending. |
+| Database | Review separation of harness migrations and roles from application persistence. Record the ownership, schema and query-isolation gates for later tenant persistence. | Scoped disposition pending. |
+| Infrastructure | Review build and CI configuration, pinned dependencies and runtime, isolation from live services, and the Compose evidence and limits. Identify later hosting and pool evidence. | Scoped disposition pending. |
+| Operations / Business Continuity | Review limits on production deployment and service commitments, and document later retention and recovery obligations. Determine whether formal Operations approval applies to this baseline. | Applicability and disposition pending. Formal approval required where applicable. |
+
 | Remaining gate | Evidence or decision required | Status |
 | --- | --- | --- |
-| Formal architecture baseline | Accountable reviewers accept the applicable evidence and explicitly gate outstanding dependencies. Record the signed baseline revision, conditions and approving owners. | Pending |
-| Foundation implementation | Record separate explicit implementation authorization for the agreed scope after formal baseline sign-off. | Pending |
+| Formal architecture baseline | Name accountable reviewers and designate the immutable baseline. Review the [165 passing fixture cases](#recorded-validation-evidence) against the applicable criteria. Record dated approvals and dispositions, the baseline outcome, and the owner and gate for each deferred dependency. | Pending |
+| Foundation implementation | The named authorizing authority records separate explicit authorization for the agreed foundation-only scope after formal baseline sign-off and before implementation starts. | Pending |
 | First protected slice | Approve its exact scope separately. Resolve applicable D-01/D-02/D-03/D-12 ownership and schema decisions, D-04/D-15/D-19 session, API and tenant access contracts, and relevant D-17 cutoffs and evidence. | Pending |
 
 ## Implementation authorization

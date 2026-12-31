@@ -83,10 +83,23 @@
 ## First development slice — Product Owner scope decision
 
 - [x] Record the Product Owner's approval of a foundation-only first slice, contingent on formal architecture baseline sign-off. The agreed scope is pnpm workspace tooling and CI, public non-sensitive Next.js and NestJS shells, and framework-independent shared TypeScript utilities and synthetic contracts.
-- [ ] Record formal baseline sign-off against a named revision after the accountable reviewers accept the applicable evidence and explicitly gate outstanding dependencies.
-- [ ] Obtain and record separate implementation authorization for the foundation-only scope after baseline sign-off.
 
 The first slice excludes login and session handling, protected routes or pages, tenant persistence and context, and production integrations. A protected slice requires a separately approved scope and the schema, session, authorization and lifecycle gates below. [Implementation readiness](IMPLEMENTATION-READINESS.md)
+
+### Foundation-only sign-off and evidence
+
+| Role | Evidence to review | Required disposition |
+| --- | --- | --- |
+| Product Owner | Conditional scope decision, approved product scope and permission matrix, and the boundaries of the public foundation and later protected work. | Formal Product sign-off pending. |
+| Architecture | Exact baseline revision, reviewed documents and exceptions, pnpm workspace and module boundaries, public web and API shells, shared utilities and synthetic contracts. Map applicable harness evidence and record what each deferred decision blocks. | Formal Architecture sign-off pending. |
+| Security | Proposed CI and credential boundaries, public routes, synthetic data, and handling of logs and errors. Identify controls that must be reviewed before login, tenant access or protected routes. | Scoped review and disposition pending. |
+| Database | Separation of disposable fixture migrations and roles from application persistence. Identify ownership, schema and query-isolation decisions that gate later tenant persistence. | Scoped review and disposition pending. |
+| Infrastructure | Proposed build and CI configuration, pinned runtime and dependency versions, separation from live services, and the local Compose run and its limits. Record hosting and pool evidence required for later work. | Scoped review and disposition pending. |
+| Operations / Business Continuity | Foundation limits on production deployment and operational commitments, with recovery, retention and service objectives tracked for later work. | Determine applicability and obtain formal Operations approval where required. Pending. |
+
+- [ ] Name the accountable reviewers and the authority for separate implementation authorization. Identify the immutable baseline revision and reviewed document set. Link the [165 passing fixture cases](FORMAL-APPROVAL-RECORD.md#recorded-validation-evidence) to the relevant criteria and record the reviewers' evidence dispositions and any deferred gates.
+- [ ] Record formal Product and Architecture signatures and Operations approval where required. Record the scoped Security, Database, Infrastructure and Operations dispositions, the review date, baseline outcome and conditions in the [sign-off record](FORMAL-APPROVAL-RECORD.md#foundation-only-sign-off-roles-and-evidence).
+- [ ] After baseline sign-off, obtain and record explicit authorization for the foundation-only scope before implementation starts.
 
 ## Implementation readiness — separate authorization required
 
