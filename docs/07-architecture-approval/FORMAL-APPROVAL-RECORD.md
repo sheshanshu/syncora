@@ -1,16 +1,16 @@
 # Formal architecture approval record
 
-**Approval preparation template.** All decisions are initially pending here. Only explicit, attributable decisions recorded by the relevant approving owners establish an outcome. Do not infer approval from an existing recommendation or the completion of this package.
+**Approval preparation.** Formal architecture approval and implementation authorization remain pending. Only explicit, attributable decisions recorded by the authorized approvers establish an outcome.
 
 | Baseline field | Review entry |
 | --- | --- |
-| Architecture baseline version or immutable reviewed snapshot | |
-| Reviewed repository revision and any working-tree snapshot identifier | |
+| Architecture baseline version or immutable reviewed snapshot | Pending designation by reviewers |
+| Reviewed repository revision and any working-tree snapshot identifier | Fixture evidence revision `90c1e2b40dadfe2b57d46bc5cb5c4cd275a84cb6` in [draft PR #3](https://github.com/sheshanshu/syncora/pull/3). Formal review snapshot pending. |
 | Review date | |
 | Product approval and approval date | |
 | Architecture approval and approval date | |
 | Operations approval where required | |
-| Baseline outcome and conditions | |
+| Baseline outcome and conditions | Pending reviewer disposition of the evidence and blockers below |
 
 ## Documents reviewed
 
@@ -18,7 +18,22 @@ Record revision/snapshot and review evidence for the [product scope and matrix](
 
 | Document or snapshot reference | Revision | Review evidence or notes |
 | --- | --- | --- |
-| | | |
+| [Disposable harness evidence](../../validation/tenant-isolation-harness/README.md#v-06-reactivation-regression-on-docker-compose) | [`90c1e2b`](https://github.com/sheshanshu/syncora/commit/90c1e2b40dadfe2b57d46bc5cb5c4cd275a84cb6) | Local Compose execution recorded. Formal reviewer acceptance pending. |
+
+## Recorded validation evidence
+
+The [draft PR #3](https://github.com/sheshanshu/syncora/pull/3) Compose run used PostgreSQL 17.9 and PgBouncer 1.25.2. All four fixture migrations applied. The seven Jest suites covering V-01 through V-06 reported **165 passed, 0 failed, 0 skipped**.
+
+| Track | Local tests passed | Recorded evidence |
+| --- | ---: | --- |
+| V-01 | 37 | Application-scoped queries, mutations and integrity checks with RLS off |
+| V-02 | 19 | Independent memberships, explicit context and concurrent fixture requests |
+| V-03 | 55 | Scoped roles, delegation, grant issuance and hierarchy moves |
+| V-04 | 19 | Local RLS and connection pooling, including seven PgBouncer cases |
+| V-05 | 20 | Concealed REST responses, bounded support access and correlated audit |
+| V-06 | 15 | Suspension, revocation, asynchronous effects, quarantined recovery and four reactivation regressions |
+
+The V-06 fixture tests verified that old links, cache bindings and queued jobs stayed invalid after membership or tenant reactivation, including either tenant involved in a grant. Fresh authorized work and unrelated access continued to operate. Reviewers still need to determine which fixture results satisfy the [acceptance criteria](P1-VALIDATION-ACCEPTANCE-CRITERIA.md) for the intended implementation.
 
 ## Product Owner directions on file — separate from formal approval
 
@@ -62,12 +77,18 @@ For each item, record approved, approved with conditions, deferred or rejected o
 
 | Decision or blocker | Affected work | Required evidence or correction | Owner | Status |
 | --- | --- | --- | --- | --- |
-| | | | | |
+| C-01 and ownership-key wording | Cross-organization grants and protected repositories | Reconcile independent owner and acting scope in the canonical sources. Agree the reviewed D-19 query paths, including raw access, migrations and backfills, separately from relational constraints and RLS. [Known contradictions](P0-ARCHITECTURE-REVIEW-REPORT.md#5-known-contradictions) | Architecture, Security, Database | Pending |
+| D-01 lifecycle evidence | Affiliation, primary-parent and autonomy workflows | Resolve or explicitly gate case authority and cutoff ordering. The D-01 plan records 22 runtime cases as Not Run, including evidence needed for handoff, autonomous transition and cancellation ordering. [D-01 tabletop record](D01-TABLETOP-VALIDATION-REPORT.md#8-runtime-validation-dependencies) | Product Owner, Architecture, Security, Operations | Pending |
+| D-04, D-15 and D-19 | Authentication and first protected slice | Approve identity/session and REST contracts. Validate browser/SSR context binding, stale-session handling and all admitted repository paths with RLS off. | Architecture, Security, Product Owner | Pending |
+| D-07, D-11, D-13 and D-14 | Grants, scoped roles, leave approvals and exceptional support | Confirm eligible actors, resource actions, approval authority and exceptions. Review persisted and concurrent authority changes, disclosure thresholds, and durable audit and retention before enabling affected paths. | Product Owner, Architecture, Security, Operations | Pending |
+| D-05 and D-06 | RLS adoption and hosting | Test the selected host, role and pool combination under a representative workload. Review the measured local overhead and record RLS adoption or explicit deferral separately from D-19. | Architecture, Security, Database, Infrastructure | Pending |
+| D-17 cutoff and recovery | Production effect boundary, retention and recovery | Approve in-flight cutoff, retry and external-effect rules, retention and recovery objectives. Review representative restore and reconciliation evidence. The quarantined fixture snapshot leaves production recovery and retention obligations open. | Product Owner, Architecture, Security, Infrastructure, Operations | Pending |
+| Reviewer disposition and approval | Architecture baseline | Assign accountable reviewers, map test evidence to the reviewed revision and criteria, and record unresolved or deferred work with its gate. Record formal outcomes only after sign-off. [Readiness checklist](P1-APPROVAL-READINESS-CHECKLIST.md) | Product Owner, Architecture, Security, Database, Infrastructure, Operations | Pending |
 
 ## Implementation authorization
 
-Record what work is authorized, under which decisions, and which gates remain outstanding. Review [implementation readiness](IMPLEMENTATION-READINESS.md). Baseline approval alone leaves feature-specific gates in force.
+**Status pending.** Record the exact authorized scope and approving authority separately from baseline approval. The [implementation readiness rules](IMPLEMENTATION-READINESS.md) limit an initial foundation scope to tooling and public, non-sensitive shells. Protected work requires its applicable ownership, schema, session, repository and lifecycle decisions.
 
 | Approved work category or explicit restriction | Applicable decisions | Authority and supporting record |
 | --- | --- | --- |
-| | | |
+| Implementation authorization pending | Applicable P0 and P1 decisions and their feature-specific gates | Separate explicit authorization required |
