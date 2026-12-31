@@ -36,3 +36,20 @@ services:
       interval: 2s
       timeout: 2s
       retries: 20
+  recovery-postgres:
+    image: postgres:17.9
+    network_mode: none
+    command: ['postgres', '-c', 'listen_addresses=']
+    environment:
+      POSTGRES_DB: syncora_validation_recovery
+      POSTGRES_USER: syncora_recovery_owner
+      POSTGRES_PASSWORD: disposable_recovery_fixture
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ./recovery-init.sql:/docker-entrypoint-initdb.d/10-recovery.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'test "$$(head -n 1 /var/lib/postgresql/data/postmaster.pid)" = 1 && pg_isready -U syncora_recovery_owner -d syncora_validation_recovery']
+      interval: 2s
+      timeout: 2s
+      retries: 20

@@ -20,6 +20,7 @@
     "test:v03": "pnpm db:migrate && pnpm build && node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --testPathPattern=v03",
     "test:v04": "pnpm db:migrate && pnpm build && node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --testPathPattern=v04",
     "test:v05": "pnpm db:migrate && pnpm build && node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --testPathPattern=v05",
+    "test:v06": "pnpm db:migrate && pnpm build && node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --testPathPattern=v06",
     "test": "pnpm db:migrate && pnpm build && node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand"
   },
   "dependencies": {

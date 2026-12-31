@@ -1,6 +1,6 @@
 # Syncora disposable tenant isolation harness
 
-This standalone pnpm package evaluates V-01 through V-05 using a local PostgreSQL instance, Prisma and a test-only NestJS API. It is independent of Syncora's production workspace. The database, credentials, data and tokens are synthetic. Keep this package disposable and separate from the future production application.
+This standalone pnpm package evaluates V-01 through V-06 using local PostgreSQL instances, Prisma and a test-only NestJS API. It is independent of Syncora's production workspace. The database, credentials, data and tokens are synthetic. Keep this package disposable and separate from the future production application.
 
 ## Run locally
 
@@ -16,6 +16,7 @@ pnpm test:v02
 pnpm test:v03
 pnpm test:v04
 pnpm test:v05
+pnpm test:v06
 pnpm test
 pnpm db:reset
 pnpm db:down
@@ -59,6 +60,14 @@ The support fixture starts with a pending case and uses the owning institution's
 
 Case state and the audit sink are in memory. Authentication and DTO failures happen before the V-05 policy audit. The case approver, expiry window and audit viewers are fixture choices. Production audit durability and retention, ordinary-route audit coverage, aggregate disclosure thresholds, exports and downloads, web/SSR forwarding, and emergency access remain separate validation items. Formal approval remains pending. [V-05 acceptance criteria](../../docs/07-architecture-approval/P1-VALIDATION-ACCEPTANCE-CRITERIA.md#v-05--rest-authorization-resource-concealment-and-support-auditing)
 
+## V-06 suspension, revocation, asynchronous work and recovery
+
+`pnpm test:v06` runs a PostgreSQL-backed job and effect fixture. Work revalidates the current authority generation, membership, user, organization and read permission inside the final effect transaction. The tests cover membership and organization suspension, affiliation-dependent grant revocation, invalidation of cached access and expiring fixture links, and reviewed reactivation with a fresh generation. They also exercise revocation during preparation, a revocation after commit, simulated worker restart, one durable receipt across concurrent retries, and append-only permissions for the fixture audit role.
+
+A separate network-disabled PostgreSQL 17.9 service receives a custom-format dump of only the synthetic `v06` schema. The restore test verifies the database marker and lack of a TCP listener before restoring. It reconciles a verified post-snapshot revocation and completion receipt in quarantine, then replays the reconciliation to check idempotency. The restored records retain their source owners. The restore probe runs through Compose. The portable Windows profile skips that probe. [PostgreSQL backup and restore](https://www.postgresql.org/docs/17/app-pgdump.html) · [PostgreSQL restore options](https://www.postgresql.org/docs/17/app-pgrestore.html)
+
+The cache, file links and worker interruption are synthetic adapters. The effect boundary is a candidate fixture rule. Production queue providers, real files, exports and archive policy, external delivery reconciliation, tenant-specific restore, key management and service-level recovery objectives require separate review and evidence. Timings cover the small local fixture. Formal approval remains pending. [V-06 acceptance criteria](../../docs/07-architecture-approval/P1-VALIDATION-ACCEPTANCE-CRITERIA.md#v-06--suspension-revocation-asynchronous-processing-and-recovery)
+
 ## Optional Windows fallback
 
 Use this alternative if Docker Desktop is unavailable. It needs Windows x64, PowerShell and PostgreSQL 17.9 binaries. This example unpacks a pinned Windows distribution into the ignored `.local/` directory. Run it from the harness after installing dependencies. The initialization commands require a fresh `.local/portable/data` directory.
@@ -86,6 +95,12 @@ pnpm db:reset
 For subsequent runs, restart the same cluster using the `pg_ctl` start command and select the portable target again. Stop it with `& (Join-Path $bin 'pg_ctl.exe') -D $data -m fast -w stop`. After it stops, the ignored `.local/portable` directory can be discarded. Clear `SYNCORA_HARNESS_POSTGRES` before using Compose.
 
 ## Execution evidence
+
+### V-01 through V-06 on Docker Compose
+
+The normal and quarantined PostgreSQL 17.9 instances and PgBouncer 1.25.2 ran in the disposable Compose project. After all three migrations applied, one TypeScript build and separate Jest processes passed all 161 cases (37 V-01, 19 V-02, 55 V-03, 19 V-04 including PgBouncer, 20 V-05, and 11 V-06) with zero failures or skips.
+
+The V-06 controlled pre-effect cutoff took 67.93 ms and recorded no effect. The 9,704-byte synthetic schema snapshot took 516 ms to dump and 605 ms to restore. Reconciliation took 785 ms and applied two post-snapshot records, a revocation and a completion receipt. Repeating reconciliation preserved one receipt and the original record owners. These are local fixture observations. PostgreSQL confirmed zero remaining source jobs and baseline fixture organizations. Compose removed all three containers and the project network, and both published loopback ports refused connections. Logs and result JSON are under the ignored `.results/v06-compose/` directory.
 
 ### V-01 through V-05 on Docker Compose
 
