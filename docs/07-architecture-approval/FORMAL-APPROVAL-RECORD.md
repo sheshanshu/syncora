@@ -1,6 +1,6 @@
 # Formal architecture approval record
 
-**Approval preparation.** Formal architecture approval and implementation authorization remain pending. Only explicit, attributable decisions recorded by the authorized approvers establish an outcome.
+**Approval preparation.** Formal architecture approval and implementation authorization remain pending. Only explicit, attributable decisions recorded by the authorized approvers establish an outcome. See [FB-FDN-01](#foundation-only-baseline-decision-packet) for the foundation-only authority, revision set and conditions.
 
 | Baseline field | Review entry |
 | --- | --- |
@@ -190,18 +190,32 @@ The route inventory is from [web App Router source](https://github.com/sheshansh
 
 ### Foundation-only baseline decision packet
 
-**Draft baseline ID FB-FDN-01. Outcome PENDING. Unsigned.** Use the exact revision set at the start of the reviewer packet. The [readiness register](IMPLEMENTATION-READINESS.md#decision-summary) records PO-FDN-01 and RA-01, RA-02, RA-03 and RA-04. RA-05 and RA-06 remain unsigned. Require named, consenting owners for the [three deferred gates](IMPLEMENTATION-READINESS.md#deferred-gate-ownership-and-release), their release evidence and the applicable independent reviewer before affected work.
+**Baseline ID FB-FDN-01. Formal outcome PENDING. Final approval unsigned.** On 2027-01-01 Sheshanshu Kumar explicitly accepted responsibility for the foundation-only baseline approval decision and directed that his approval intent be recorded within the scope and limitations below. The source is his direct instruction dated 2027-01-01. Finalization remains subject to the required human dispositions and accepted gate ownership.
+
+#### Authority acceptance and foundation-only approval intent
+
+| Field | Record |
+| --- | --- |
+| Decision authority and relationship | **Sheshanshu Kumar** accepted the foundation-only baseline decision role. He authored and contributed to both PRs, is the Product Owner, and recorded the prior scoped Database, Infrastructure and Operations confirmations. Independence is none. |
+| Intended decision | Approve only the foundation scope below when the mandatory prerequisites are satisfied. Authority acceptance and approval intent are recorded. Formal effect, approval date and final attestation remain pending. |
+| Candidate revision set | PR #3 `dc0eae62da4bc17c8c81b9467999a44b09acc828`, PR #4 `50f97c5d4052253302246650a0d09b7f7052bad0`, and common `main` base `7c4b438e1f317bcc05e1ec2a038e28ebc0473bc3`. The reviewer packet at `84bdc5ae77e16e1f6ff9dc23a6dc1848b01ade19` remains historical evidence. The subsequent commit changes only this record and the readiness register. Confirm the exact revision set before signing. |
+| Prior dispositions and evidence | PO-FDN-01 retains its original approved SHAs. RA-01–RA-04 at `00050e3aa1c3cac21cbc904804a54d51c12864fe` retain their documented scope. The 166-case local Compose evidence belongs to tested harness `0d612053620dccfc3192326f59c80862a8e5db9f`. [Foundation CI](https://github.com/sheshanshu/syncora/actions/runs/53118982256) passed on the exact PR #4 SHA. The recorded Windows smoke run covered the built preview’s outage and recovery. [Revision impact and limitations](IMPLEMENTATION-READINESS.md#impact-assessment-through-the-current-draft-revision) |
+| Known limitations and residual risks | The harness verifies synthetic fixtures in an isolated environment. Public-shell evidence covers local health and failure states, and historical smoke deadline variation remains a reliability observation. Keep local exposure and fixture credentials confined. Production access, data, supply-chain assurance, hosting and recovery retain separate gates. |
+| Unmet prerequisites | RA-05 and RA-06 require separate qualified, personally attested decisions. C-01, D19-OWN and D-01 need named, consenting accountable and technical owners and accepted release conditions before a deferral can support conditional baseline approval. See the [deferred-gate register](IMPLEMENTATION-READINESS.md#deferred-gate-ownership-and-release). |
+
+#### Outstanding decisions before formal approval
 
 | Authority | Evidence and outstanding confirmation |
 | --- | --- |
 | Product Owner | Sheshanshu Kumar holds scope authority under PO-FDN-01. The approved SHAs and recorded applicability constraints remain in effect. |
-| Architecture and Security | Separate qualified named human reviewers required. Both unassigned. Proposed reviewers must accept the role and attest personally. |
-| Formal baseline authority | **Unassigned.** No explicit named appointment was found in the published governance record. Propose Sheshanshu Kumar as the decision recorder only after explicit governance confirmation of that authority and completed technical dispositions. Repository ownership alone does not confer approval authority. |
-| Separate implementation authorizer | **Unassigned.** Confirm this authority explicitly and record a separate dated decision after formal baseline approval. Current status **PENDING**. |
+| Architecture | [RA-05](#ra-05-architecture-reviewer-request-and-decision-record) remains unsigned and unassigned. Provide verifiable personal design or review evidence covering the workspace, API boundary and deferral trade-offs for scoped self-review, or nominate a qualified human reviewer. |
+| Security | [RA-06](#ra-06-application-security-reviewer-request-and-decision-record) remains unsigned and unassigned. Provide verifiable personal application-security review or threat-assessment evidence covering the exposed routes, CI and fixture privilege boundaries, or nominate a qualified human reviewer. |
+| Formal baseline authority | **Sheshanshu Kumar — responsibility accepted.** Personally record the final outcome, actual date, exact SHAs and conditions after the technical decisions and accepted owner assignments are complete. |
+| Separate implementation authorizer | **Unassigned.** Record a separate dated decision after formal baseline approval. Current status **PENDING**. |
 
-Eligible scope is pnpm tooling and CI, the public non-sensitive Next.js and NestJS shells, framework-independent TypeScript contracts, disposable synthetic validation and developer documentation. Excluded are authentication, account persistence, sessions, protected routes, organization selection and membership persistence, tenant context and persistence, production authorization, grants, privileged databases, sensitive data, business modules, AI, integrations, production deployment and recovery.
+The intended scope is pnpm tooling and CI, the public non-sensitive Next.js and NestJS shells, framework-independent TypeScript contracts, disposable synthetic validation and developer documentation. Excluded are authentication, account persistence, sessions, protected routes, organization selection and membership persistence, tenant context and persistence, production authorization, cross-organization grants, privileged databases, production cryptographic key management, sensitive institutional data, business modules, AI, production integrations, deployment, recovery, and any other capability whose required review or evidence is incomplete.
 
-After the independent role decisions where applicable, accepted owners and conditions, and authority appointment are on record, the baseline authority should enter the actual date, outcome, exact SHAs, cited RA decisions, limits and deferred release evidence. Any new revision needs impact review. Keep implementation authorization separate. For a first protected slice, obtain separate Product Owner scope approval, D-03/D-04/D-15/D-19 decisions and schema/query proof, a threat model, synthetic acceptance cases, an ER-02 independent review and explicit authorization before implementation.
+After the applicable independent reviews, qualified decisions and accepted owners and conditions are recorded, the baseline authority may enter the actual outcome. Any new revision needs impact review. For a first protected slice, obtain separate Product Owner scope approval, D-03/D-04/D-15/D-19 decisions and schema/query proof, a threat model, synthetic acceptance cases, an ER-02 independent review and explicit authorization before implementation.
 
 | Remaining gate | Evidence or decision required | Status |
 | --- | --- | --- |
