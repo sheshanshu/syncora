@@ -2,7 +2,7 @@
 
 ## Review applicability and implementation-gate register
 
-**Reviewed 2027-01-01.** The current evidence supports review of the disposable harness and the public foundation. Formal Architecture sign-off, a scoped Security disposition, formal baseline approval and separate implementation authorization are pending. This register records technical assessments and the decisions still required. The [formal approval record](FORMAL-APPROVAL-RECORD.md) remains the place to record formal outcomes.
+**Reviewed 2027-01-01.** Product Owner approval for the exact foundation-only revisions and the readiness-register structure is recorded below. Formal Architecture sign-off, a scoped Security disposition, overall formal baseline approval and separate implementation authorization are pending. The [formal approval record](FORMAL-APPROVAL-RECORD.md) remains the place to record the other formal outcomes.
 
 ### Baseline and revision identity
 
@@ -10,9 +10,9 @@ Repository [sheshanshu/syncora](https://github.com/sheshanshu/syncora). Verified
 
 | Item | Head and evidence | Review state |
 | --- | --- | --- |
-| [PR #3 · Disposable validation harness](https://github.com/sheshanshu/syncora/pull/3) | `validation/disposable-harness` at `0d612053620dccfc3192326f59c80862a8e5db9f`. Seven commits, 49 changed files. [Engineering review](https://github.com/sheshanshu/syncora/pull/3#pullrequestreview-6582549064) | One comment review, six conversation comments and zero inline comments. No hosted check or commit status was reported on this head. |
+| [PR #3 · Disposable validation harness](https://github.com/sheshanshu/syncora/pull/3) | Approved harness revision `0d612053620dccfc3192326f59c80862a8e5db9f`. Live branch `validation/disposable-harness` at `d244a5684ac3ad5d1b06bfdbe5b3bedf8a592a5f`, one [register-only commit](https://github.com/sheshanshu/syncora/commit/d244a5684ac3ad5d1b06bfdbe5b3bedf8a592a5f) later. | [Engineering comment review](https://github.com/sheshanshu/syncora/pull/3#pullrequestreview-6582549064) and 166-case local evidence refer to the approved harness revision. The newer PR head is outside this decision as a PR revision. |
 | [PR #4 · Application foundation](https://github.com/sheshanshu/syncora/pull/4) | `foundation/application-shell` at `50f97c5d4052253302246650a0d09b7f7052bad0`. One commit, 48 changed files. [Hosted Linux CI](https://github.com/sheshanshu/syncora/actions/runs/53118982256) | One [comment review](https://github.com/sheshanshu/syncora/pull/4#pullrequestreview-6582540678), zero inline comments and no formal approval. The hosted `verify` job passed on that head. |
-| Earlier human review candidate | PR #3 at `81455fca2d323ccb6cfdff43d850c9302b167ea0`. [Sign-off packet](https://github.com/sheshanshu/syncora/pull/3#issuecomment-8251081759) | The recorded human dispositions apply to this historical revision and their stated scope. Applicability to the two current heads awaits the role-specific confirmations below. |
+| Earlier human review candidate | PR #3 at `81455fca2d323ccb6cfdff43d850c9302b167ea0`. [Sign-off packet](https://github.com/sheshanshu/syncora/pull/3#issuecomment-8251081759) | The historical dispositions remain on record. Database, Infrastructure and Operations applicability still needs role-specific confirmation. The newer Product Owner decision is recorded separately below. |
 
 ### Engineering evidence
 
@@ -53,11 +53,11 @@ An additional Windows `pnpm smoke` run on 2027-01-01 used the already-built, cle
 
 ### Review applicability
 
-The original revision is the earlier candidate above. Current PR #3 and PR #4 revisions are the exact SHAs in the baseline table. The classifications are engineering recommendations. Human confirmations and final dispositions remain pending for the current revisions. No qualification or independence has been inferred from a GitHub identity.
+The original revision is the earlier candidate above. The baseline table distinguishes the live PR heads from the approved evidence revisions. Except for the recorded Product Owner decision, these classifications are engineering recommendations and the required human confirmations remain pending. No qualification or independence has been inferred from a GitHub identity.
 
 | Decision | Reviewer and historical outcome | Current applicability assessment | Evidence and required confirmation |
 | --- | --- | --- | --- |
-| RA-01 · Product Owner | @sheshanshu approved foundation-only scope subject to formal gates. | PR #3 **Applicable unchanged** to the scope basis. PR #4 **Applicable with conditions** as the separate implementation candidate. | Verify the two-head packet and reaffirm the same public tooling, shells and synthetic contracts. Keep exclusions and the separate authorization requirement. [Recorded sign-off](https://github.com/sheshanshu/syncora/pull/3#issuecomment-8251225686) |
+| RA-01 · Product Owner | @sheshanshu approved foundation-only scope against the earlier candidate. [Historical sign-off](https://github.com/sheshanshu/syncora/pull/3#issuecomment-8251225686) | **APPROVED** for the two exact revisions and the register structure in PO-FDN-01 below. The newer PR #3 head is outside the revision-specific approval. | Retain the foundation exclusions and separate formal baseline and implementation decisions. |
 | RA-02 · Database | @sheshanshu recorded a scoped disposition for fixture migrations/roles separate from application persistence. | PR #3 **Applicable with conditions**. PR #4 **Not applicable** to production persistence. | Confirm that endpoint selection changed while fixture markers, roles, RLS policy and migration contents retained their boundaries. Explicitly defer tenant schema, D-19 and RLS adoption. |
 | RA-03 · Infrastructure | @sheshanshu accepted scoped local Compose evidence and the foundation limits. | **Applicable with conditions** to both heads. | Confirm new port configuration, startup and shutdown evidence, and exact-head Foundation CI. Preserve the hosting and representative pool deferrals. |
 | RA-04 · Operations | @sheshanshu recorded scoped applicability. Formal Operations approval was unnecessary under the foundation-only boundary. | **Applicable unchanged** for the no-deployment, no-service-commitment scope. | Reconfirm the boundary and record production retention, recovery targets and external effects as later requirements. [Database, Infrastructure and Operations dispositions](https://github.com/sheshanshu/syncora/pull/3#issuecomment-8254373697) |
@@ -129,14 +129,46 @@ Each trigger below is outside the current public foundation scope. The status of
 
 ### Decision and approval status
 
+#### Formal Product Owner Approval — Foundation-Only Baseline
+
+| Field | Recorded decision |
+| --- | --- |
+| Decision ID | PO-FDN-01 |
+| Decision type | Formal Product Owner approval |
+| Status | **APPROVED** |
+| Approver and role | Sheshanshu Kumar, Product Owner |
+| Decision date | 2027-01-01 |
+| Scope | Foundation-only baseline and canonical implementation-readiness structure |
+| Approved PR #3 revision | [`0d612053620dccfc3192326f59c80862a8e5db9f`](https://github.com/sheshanshu/syncora/commit/0d612053620dccfc3192326f59c80862a8e5db9f) |
+| Approved PR #4 revision | [`50f97c5d4052253302246650a0d09b7f7052bad0`](https://github.com/sheshanshu/syncora/commit/50f97c5d4052253302246650a0d09b7f7052bad0) |
+| Approved register structure | [Reviewed version of this register](https://github.com/sheshanshu/syncora/blob/d244a5684ac3ad5d1b06bfdbe5b3bedf8a592a5f/docs/07-architecture-approval/IMPLEMENTATION-READINESS.md), identified by register-only commit `d244a5684ac3ad5d1b06bfdbe5b3bedf8a592a5f` |
+| Target and base | `main` at `7c4b438e1f317bcc05e1ec2a038e28ebc0473bc3` |
+| Product Owner PR decision records | [PR #3 conversation comment](https://github.com/sheshanshu/syncora/pull/3#issuecomment-8278921202) · [PR #4 conversation comment](https://github.com/sheshanshu/syncora/pull/4#issuecomment-8278921753) |
+
+- **PR #3.** Approved the disposable V-01 through V-06 validation-harness scope. The approved harness revision records 166 passes, zero failures and zero skips across seven suites, four fixture migrations, consistent Windows alternate-port configuration across Compose, Prisma, migrations and PgBouncer, and verified cleanup. This evidence is limited to disposable fixtures. The 22 separate D-01 runtime cases remain Not Run.
+- **PR #4.** Approved the public, non-production Next.js and NestJS shells, framework-independent TypeScript contracts, pnpm workspace, developer tooling and setup documentation, foundation verification, API outage-and-recovery smoke tests, and GitHub Actions CI.
+- **Readiness register.** Approved the structure for review applicability, findings, ownership, evidence, required reviewers, implementation gates, independent review, formal decisions, and separate implementation authorization.
+
+The historical Product Owner disposition at `81455fca2d323ccb6cfdff43d850c9302b167ea0` remains part of the [decision history](https://github.com/sheshanshu/syncora/pull/3#issuecomment-8251225686). PO-FDN-01 is an additional revision-specific approval. The current PR #3 head `d244a5684ac3ad5d1b06bfdbe5b3bedf8a592a5f` is newer than the approved harness revision. Its register structure is approved separately as described above. Product Owner approval of that newer SHA as a PR revision is outside PO-FDN-01.
+
+**Excluded implementation.** Authentication, account persistence, sessions, protected routes, organization membership persistence, organization selection, tenant-context propagation, production authorization, cross-organization grants, privileged database access, sensitive institutional data handling, institutional business modules, AI functionality, production integrations, deployment and recovery all remain subject to their own gates. Non-sensitive design and planning can continue within the existing boundaries.
+
+#### Decision summary
+
 | Authority | Recorded state and revision | Outstanding record |
 | --- | --- | --- |
-| Product Owner | Conditional foundation scope approval on the earlier candidate. No approval of a protected slice. | Confirm applicability across both current heads and later authorize protected scope separately. |
+| Product Owner foundation-only decision | **APPROVED**, PO-FDN-01. | Any protected scope requires its own decision. |
+| Product Owner · PR #3 | **APPROVED** at `0d612053620dccfc3192326f59c80862a8e5db9f`. | Newer PR head `d244a5684ac3ad5d1b06bfdbe5b3bedf8a592a5f` is outside the revision-specific approval. |
+| Product Owner · PR #4 | **APPROVED** at live head `50f97c5d4052253302246650a0d09b7f7052bad0`. | Separate Architecture, Security and implementation decisions remain. |
+| Product Owner · Register structure | **APPROVED** for the reviewed structure in `d244a5684ac3ad5d1b06bfdbe5b3bedf8a592a5f`. | Finding ownership, evidence and reviewer decisions remain subject to the register’s gates. |
 | Database | Scoped sign-off on the earlier candidate. | Record current applicability and tenant-schema, query and RLS deferrals. |
 | Infrastructure | Scoped sign-off on the earlier candidate. | Record current applicability and the hosting and pooling deferrals. |
 | Operations | Scoped disposition on the earlier candidate. Formal Operations approval was outside that foundation boundary. | Record applicability to the two current heads. Require Operations review for production recovery and service commitments. |
 | Architecture | Advisory evidence only on current heads. Formal outcome pending. | Appoint a qualified human reviewer and record a dated exact-revision decision with deferred gate owners. |
 | Security | Advisory evidence only on reviewed heads. Scoped decision pending. | Appoint a qualified human reviewer and record a dated exact-revision disposition separate from Architecture. |
+| C-01 | **Open.** | Assign owners and reconcile cross-organization grant language and disclosure boundaries. |
+| Ownership-key/query-isolation | **Open.** | Assign owners and prove D-19 independently of RLS for affected tenant data paths. |
+| D-01 runtime | **22 Not Run.** | Execute the applicable cases before releasing their affected capabilities. |
 | Independent external review | No completed independent human review is evidenced for either current head. | Record independent decisions for applicable ER gates before affected implementation. |
 | Formal baseline approval | Pending for the two current heads. | Assign the baseline authority and record scope, exact revisions, required decisions and deferred work gates. Retain the existing condition on C-01 and D19-OWN before unconditional sign-off. |
 | Implementation authorization | Pending and not granted for either current head. | Assign the authorizing authority and obtain a separate, explicit, dated scope authorization after formal baseline approval. |
@@ -144,7 +176,7 @@ Each trigger below is outside the current public foundation scope. The status of
 
 ### Next engineering milestone
 
-1. Confirm the two-head evidence packet. Ask the prior role holders to record applicability. Assign qualified Architecture and Security reviewers, accountable and technical owners for C-01 and D19-OWN, the baseline authority and the separate implementation authorizer.
+1. Retain the exact Product Owner-approved revisions in the evidence packet and record the live PR #3 revision separately. Ask the Database, Infrastructure and Operations role holders to record applicability. Assign qualified Architecture and Security reviewers, accountable and technical owners for C-01 and D19-OWN, the baseline authority and the separate implementation authorizer.
 2. Record the scoped Architecture and Security decisions, the exact revision set, and deferred work boundaries. Complete formal baseline approval and obtain separate explicit foundation authorization before any further implementation. Preserve the draft PR review restrictions.
 3. In parallel, design a first protected slice with sign-in and explicit organization selection. Seek a specific Product Owner scope decision. Specify D-03 identity and current membership, D-04 session, D-15 browser/API behavior and D-19 request-to-data isolation. Keep grant-backed reporting and affiliation lifecycle outside this slice unless separately approved.
 4. Take the design and synthetic acceptance cases through applicable ER-02 and any additional triggered independent reviews. Validate user-visible signed-out and no-membership states, explicit selection, inactive membership handling, unrelated membership continuity and parallel context. Require the applicable tenant schema/query design gates before persistence, and passing exact-revision required tests before feature exposure. Obtain separate authorization for this protected slice.
