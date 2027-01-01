@@ -1,8 +1,9 @@
 import { defineConfig } from 'prisma/config';
 import database from './config/database.json';
+import { resolvePorts } from './config/ports.cjs';
 
 // Deliberately ignore DATABASE_URL. The migration launcher verifies this instance.
-const port = process.env.SYNCORA_HARNESS_POSTGRES === 'portable' ? database.portablePort : database.port;
+const port = resolvePorts().direct;
 const url = new URL('postgresql://' + database.host + ':' + port + '/' + database.name);
 url.username = database.migratorUser;
 url.password = database.migratorPassword;

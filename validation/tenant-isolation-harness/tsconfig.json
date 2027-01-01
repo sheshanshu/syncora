@@ -9,6 +9,7 @@
     "emitDecoratorMetadata": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
+    "allowJs": true,
     "skipLibCheck": true,
     "rootDir": ".",
     "outDir": "dist",
@@ -21,6 +22,7 @@
     "src",
     "scripts/**/*.ts",
     "test",
-    "config/**/*.json"
+    "config/**/*.json",
+    "config/ports.cjs"
   ]
 }

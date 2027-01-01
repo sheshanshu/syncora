@@ -7,7 +7,7 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "db:up": "docker compose -f infrastructure/compose.yaml up -d --wait --wait-timeout 45",
+    "db:up": "node -e \"require('./config/ports.cjs').resolvePorts()\" && docker compose -f infrastructure/compose.yaml up -d --wait --wait-timeout 45",
     "db:down": "docker compose -f infrastructure/compose.yaml down",
     "db:migrate": "node scripts/migrate.cjs",
     "db:reset": "pnpm build && node dist/scripts/fixtures.js reset",

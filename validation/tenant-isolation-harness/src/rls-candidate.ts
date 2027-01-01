@@ -1,15 +1,16 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import config from '../config/database.json';
+import { resolvePorts } from '../config/ports.cjs';
 import { organizationScope, requirePermission, resolveOrganizationContext, type OrganizationContext } from './context.js';
 import type { Database } from './database.js';
 import { PrismaClient, type Prisma } from './generated/prisma/client.js';
 
 export class RlsCandidate extends PrismaClient {
   constructor(maxConnections: number, transport: 'direct' | 'pgbouncer' = 'direct') {
-    const directPort = process.env.SYNCORA_HARNESS_POSTGRES === 'portable' ? config.portablePort : config.port;
+    const ports = resolvePorts();
     const adapter = new PrismaPg({
       host: config.host,
-      port: transport === 'pgbouncer' ? config.pgbouncerPort : directPort,
+      port: transport === 'pgbouncer' ? ports.pgbouncer : ports.direct,
       database: config.name,
       user: config.rlsUser,
       password: config.rlsPassword,

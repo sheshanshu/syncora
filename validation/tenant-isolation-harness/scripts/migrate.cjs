@@ -2,9 +2,10 @@ const { execFileSync } = require('node:child_process');
 const { dirname, join } = require('node:path');
 const { Client } = require('pg');
 const database = require('../config/database.json');
+const { resolvePorts } = require('../config/ports.cjs');
 
 async function migrate() {
-  const port = process.env.SYNCORA_HARNESS_POSTGRES === 'portable' ? database.portablePort : database.port;
+  const port = resolvePorts().direct;
   const client = new Client({
     host: database.host, port, database: database.name,
     user: database.migratorUser, password: database.migratorPassword,

@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: syncora_harness_migrator
       POSTGRES_PASSWORD: disposable_migration_fixture
     ports:
-      - '127.0.0.1:55432:5432'
+      - '127.0.0.1:${SYNCORA_HARNESS_POSTGRES_PORT-55432}:5432'
     tmpfs:
       - /var/lib/postgresql/data
     volumes:
@@ -25,7 +25,7 @@ services:
       postgres:
         condition: service_healthy
     ports:
-      - '127.0.0.1:55434:6432'
+      - '127.0.0.1:${SYNCORA_HARNESS_PGBOUNCER_PORT-55434}:6432'
     volumes:
       - ./pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
       - ./pgbouncer-users.txt:/etc/pgbouncer/userlist.txt:ro

@@ -1,6 +1,7 @@
 import { Injectable, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import config from '../config/database.json';
+import { resolvePorts } from '../config/ports.cjs';
 import { PrismaClient } from './generated/prisma/client.js';
 
 @Injectable()
@@ -9,7 +10,7 @@ export class Database extends PrismaClient implements OnModuleInit, OnModuleDest
     super({
       adapter: new PrismaPg({
         host: config.host,
-        port: process.env.SYNCORA_HARNESS_POSTGRES === 'portable' ? config.portablePort : config.port,
+        port: resolvePorts().direct,
         database: config.name,
         user: config.appUser,
         password: config.appPassword,

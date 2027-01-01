@@ -2,6 +2,7 @@ import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { Client } from 'pg';
 import config from '../config/database.json';
+import { resolvePorts } from '../config/ports.cjs';
 import { resolveOrganizationContext, type OrganizationContext } from '../src/context.js';
 import { Database } from '../src/database.js';
 import { resetFixtures, seedFixtures } from '../src/fixtures.js';
@@ -26,6 +27,17 @@ const visible = (tx: Prisma.TransactionClient) => tx.$queryRaw<VisibleRow[]>`
 const sqlstate = (originalCode: string) => ({ meta: { driverAdapterError: { cause: { originalCode } } } });
 const describeCompose = process.env.SYNCORA_HARNESS_POSTGRES === 'portable' ? describe.skip : describe;
 
+test('Compose port selection validates overrides and preserves the portable target', () => {
+  const overrides = { SYNCORA_HARNESS_POSTGRES_PORT: '15432', SYNCORA_HARNESS_PGBOUNCER_PORT: '15434' };
+  expect(resolvePorts({})).toEqual({ postgres: config.port, pgbouncer: config.pgbouncerPort, direct: config.port });
+  expect(resolvePorts(overrides)).toEqual({ postgres: 15432, pgbouncer: 15434, direct: 15432 });
+  expect(resolvePorts({ ...overrides, SYNCORA_HARNESS_POSTGRES: 'portable' }).direct).toBe(config.portablePort);
+  for (const value of ['', '0', '65536', '1e4', '5432-5433']) {
+    expect(() => resolvePorts({ SYNCORA_HARNESS_POSTGRES_PORT: value })).toThrow('must be a decimal port');
+  }
+  expect(() => resolvePorts({ ...overrides, SYNCORA_HARNESS_PGBOUNCER_PORT: '15432' })).toThrow('must be different');
+});
+
 describeCompose('V-04 PgBouncer transaction pooling', () => {
   let membership: Database;
   let direct: RlsCandidate;
@@ -41,7 +53,7 @@ describeCompose('V-04 PgBouncer transaction pooling', () => {
     clientA = new RlsCandidate(1, 'pgbouncer');
     clientB = new RlsCandidate(1, 'pgbouncer');
     probe = new Client({
-      host: config.host, port: config.pgbouncerPort, database: 'pgbouncer',
+      host: config.host, port: resolvePorts().pgbouncer, database: 'pgbouncer',
       user: config.poolProbeUser, password: config.poolProbePassword, connectionTimeoutMillis: 5000,
     });
     await probe.connect();
