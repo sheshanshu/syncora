@@ -4,6 +4,7 @@ node_modules/
 
 # Build outputs, caches, and test reports
 .next/
+apps/web/next-env.d.ts
 out/
 dist/
 build/
