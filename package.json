@@ -1,5 +1,25 @@
 {
   "name": "syncora",
   "private": true,
-  "packageManager": "pnpm@11.25.0"
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24.19.0 <25"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @syncora/shared build && concurrently --kill-others --names api,web \"pnpm --filter @syncora/api dev\" \"pnpm --filter @syncora/web dev\"",
+    "build": "pnpm -r run build",
+    "lint": "eslint scripts/foundation-smoke.test.mjs && pnpm -r run lint",
+    "typecheck": "pnpm --filter @syncora/shared build && pnpm -r run typecheck",
+    "test": "pnpm --filter @syncora/shared build && pnpm -r run test",
+    "smoke": "node --test scripts/foundation-smoke.test.mjs",
+    "clean": "node scripts/clean-foundation.mjs",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "typescript-eslint": "8.79.0",
+    "concurrently": "9.2.5",
+    "eslint": "10.17.0",
+    "typescript": "5.9.3"
+  }
 }

@@ -2,7 +2,7 @@
 
 Syncora is a multi-tenant organizational management platform for schools, colleges, universities, and other educational institutions. Its goal is to bring academic and administrative workflows, including scheduling, attendance, tasks, events, and notifications, into one platform. The architecture should accommodate other organization types as product scope evolves.
 
-This repository contains the monorepo foundation. Application development is pending.
+This local, non-production foundation preview contains a public Next.js shell, a NestJS health API, and a framework-independent TypeScript package. It provides no accounts, protected routes, institutional data, business workflows, or live service integrations.
 
 ## Architectural principles
 
@@ -31,7 +31,8 @@ See the [architecture index](docs/03-architecture/README.md) for the web and API
 | [infrastructure/docker](infrastructure/docker/README.md) | Container configuration and operational guidance |
 | [infrastructure/nginx](infrastructure/nginx/README.md) | Reverse proxy configuration and operational guidance |
 | [scripts](scripts/README.md) | Repository automation |
-| [.github](.github/workflows/README.md) | Issue and PR templates and workflow guidance |
+| [.github](.github/workflows/ci.yml) | Foundation validation workflow |
+| [Disposable validation harness](https://github.com/sheshanshu/syncora/pull/3) | Separate architecture-validation draft PR |
 
 ## Documentation
 
@@ -44,13 +45,52 @@ See the [architecture index](docs/03-architecture/README.md) for the web and API
 
 ## Getting started
 
-Prerequisites are Git, Node.js 24 (verified with 24.19.0), and pnpm 11.25.0. Install pnpm with `npm install --global pnpm@11.25.0` if needed. From the repository root, run:
+Use Git, Node.js 24.19.0, and pnpm 11.25.0. In Windows PowerShell, install and start the workspace from this directory:
 
-```sh
-pnpm --version
-pnpm list --recursive --depth -1
-```
+~~~powershell
+npm.cmd install --global pnpm@11.25.0  # If the pinned pnpm version is not installed
+pnpm.cmd install --frozen-lockfile
+pnpm.cmd dev
+~~~
 
-The version command checks the toolchain pin. The list command reads the workspace and currently lists the root package. The three workspace locations will appear after they receive their own package manifests in a later phase.
+On Linux, use `npm` and `pnpm` in place of their `.cmd` launchers. The processes bind to loopback by default. Stop them with Ctrl+C in the terminal where the command is running.
+
+Defaults require no environment files. To override them, copy `apps/api/.env.example` to `apps/api/.env` and `apps/web/.env.example` to `apps/web/.env.local`. Use `HOST` and `PORT` for the API listener and `SYNCORA_API_BASE_URL` for the web server’s API origin and version prefix. Restart the processes after making changes. If the API port changes, update the web server’s base URL to match.
+
+| Service | Local URL |
+| --- | --- |
+| Web preview | http://localhost:3000 |
+| API liveness | http://127.0.0.1:3001/api/v1/health/live |
+| API readiness | http://127.0.0.1:3001/api/v1/health/ready |
+
+Readiness describes initialized HTTP service only. The preview performs a server-side readiness check on each page load and shows a safe unavailable state if the API is down.
+
+### Run the services separately
+
+Build the shared contracts first. Start each application command in its own terminal:
+
+~~~powershell
+pnpm.cmd --filter @syncora/shared build
+pnpm.cmd --filter @syncora/api dev
+pnpm.cmd --filter @syncora/web dev
+~~~
+
+If you edit shared package source, stop the development processes and run the shared build command again, then restart both apps. The combined development command builds shared once at startup.
+
+### Validate and build
+
+~~~powershell
+Invoke-RestMethod http://127.0.0.1:3001/api/v1/health/live
+Invoke-RestMethod http://127.0.0.1:3001/api/v1/health/ready
+pnpm.cmd lint
+pnpm.cmd typecheck
+pnpm.cmd test
+pnpm.cmd build
+pnpm.cmd smoke
+~~~
+
+Both API responses contain `status: ok` and `service: syncora-api`. `pnpm verify` runs all four workspace checks. After a build, `pnpm smoke` uses temporary loopback ports to start the built apps, stop and restart the API, and check the preview’s rendered status in all three states. CI runs it after `pnpm verify`. The test reserves separate loopback ports and keeps the web reservation until API startup completes. The OS can still reassign a port between reservation release and application bind. Only a confirmed address-in-use startup error retries the complete scenario, with at most three attempts. Recovery within an attempt uses the original API port. No API process is needed for production builds.
+
+When more complex API routes are introduced, add internal error classification, correlation identifiers, secret redaction and safe operational diagnostics. Public error responses should remain generic.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Report vulnerabilities privately using the process in [SECURITY.md](SECURITY.md).
