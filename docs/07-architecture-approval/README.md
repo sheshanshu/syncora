@@ -1,10 +1,10 @@
 # Syncora architecture approval package
 
-**Approval preparation.** Product Owner direction collection is complete for the supplied business questions. The [response worksheet](P1-DECISION-RESPONSE-WORKSHEET.md) is the source of those answers. Architecture, Security, Infrastructure and Operations reviews and technical evidence remain outstanding. P0 and P1 formal approval statuses are unchanged. Implementation is not authorized.
+**Approval preparation.** The [response worksheet](P1-DECISION-RESPONSE-WORKSHEET.md) records the supplied business directions. The foundation-only Product Owner decision and RA-01–RA-04 applicability confirmations are recorded. RA-05 and RA-06, accepted deferred-gate owners, formal baseline approval and implementation authorization remain pending. Use the [readiness register](IMPLEMENTATION-READINESS.md) for live candidate evidence and the [development handoff](DEVELOPMENT-START-HANDOFF.md) for the proposed next slice and authorization requirements.
 
 ## Review process
 
-1. Identify the exact reviewed revision or document snapshot in the [formal approval record](FORMAL-APPROVAL-RECORD.md). The preparation materials use the current local documentation set, including its pending edits.
+1. Identify the exact reviewed revision or document snapshot in the [formal approval record](FORMAL-APPROVAL-RECORD.md). Retain separate references for historical decisions, live candidates and tested implementation SHAs.
 2. Review the four P0 briefs first. Agree on ownership before finalizing its effects on data isolation, identity and hierarchy.
 3. Review the dependency map and choose each P1 implementation gate or explicit deferral. Address P2 decisions before enabling the corresponding features.
 4. Record the decision ID, outcome, conditions, owner and evidence. Product approves changes to product behavior or access boundaries. Architecture approves technical trade-offs and acceptance criteria. Operations participates where the central register assigns it.
@@ -28,7 +28,8 @@
 | [P1 response worksheet](P1-DECISION-RESPONSE-WORKSHEET.md) | Blank fields for Product Owner input and conditions |
 | [P1 validation acceptance criteria](P1-VALIDATION-ACCEPTANCE-CRITERIA.md) | Proposed evidence and pass/fail criteria for six validation tracks |
 | [P1 approval readiness checklist](P1-APPROVAL-READINESS-CHECKLIST.md) | Reviewer gates and separate implementation authorization |
-| [Formal approval record](FORMAL-APPROVAL-RECORD.md) | Blank record for outcomes, conditions and sign-off |
+| [Formal approval record](FORMAL-APPROVAL-RECORD.md) | Attributable decisions, pending human sign-offs and separate authorization |
+| [Development handoff](DEVELOPMENT-START-HANDOFF.md) | Engineering findings, D19-OWN verification plan, start gates and milestone proposal |
 
 ## Decision status and authority
 

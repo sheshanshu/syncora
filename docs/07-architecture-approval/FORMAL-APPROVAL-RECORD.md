@@ -205,6 +205,8 @@ The route inventory is from [web App Router source](https://github.com/sheshansh
 
 #### Outstanding decisions before formal approval
 
+The [development handoff](DEVELOPMENT-START-HANDOFF.md#current-candidate-and-evidence) verifies the candidate through `c5f3e2c0b3f2f3b12ddbba595c563fe3f64fc8b9`. Since the candidate named above, the added material records decision authority and provides unsigned review worksheets. The harness and PR #4 evidence revisions and all dispositions retain their original scope. Before recording an outcome, confirm the then-current exact PR heads and the impact of subsequent governance changes. The earlier candidate and review references above preserve their historical meaning.
+
 | Authority | Evidence and outstanding confirmation |
 | --- | --- |
 | Product Owner | Sheshanshu Kumar holds scope authority under PO-FDN-01. The approved SHAs and recorded applicability constraints remain in effect. |
