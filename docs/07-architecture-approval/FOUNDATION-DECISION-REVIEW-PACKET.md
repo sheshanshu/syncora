@@ -1,5 +1,7 @@
 # Foundation decision review packet
 
+For a new disposition or seat acceptance, use the [current approval snapshot](FORMAL-APPROVAL-RECORD.md#current-approval-snapshot) and the [deferred-gate acceptance statements](IMPLEMENTATION-READINESS.md#deferred-gate-ownership-and-release).
+
 **Historical pre-merge review snapshot.** Use the [post-merge handoff](DEVELOPMENT-START-HANDOFF.md#current-candidate-and-evidence) for the current candidate and CI. The revisions and status descriptions below preserve the original review context.
 
 **Prepared 2027-01-01 for Sheshanshu Kumar.** Review copy for FB-FDN-01. This packet records evidence, questions and acceptance criteria. The [formal approval record](FORMAL-APPROVAL-RECORD.md#foundation-only-baseline-decision-packet) remains the source for the baseline outcome and the separate RA-05 and RA-06 dispositions. All requested attestations and ownership acceptances below are pending.
