@@ -101,7 +101,13 @@ Record a reviewed entity and query-path inventory for every path in the proposed
 
 ### Deferred gate ownership and release
 
-Sheshanshu Kumar, as Product Owner, is the proposed coordinator for obtaining nominations. This coordination does not assign him technical ownership. Each named owner must accept the role before conditional formal baseline approval. All three gates can remain open for a narrowly scoped baseline only after that accountable ownership, the bounded deferral and the release criteria are recorded. The public shell, public health API, shared contracts and workspace tooling have no direct dependency on these deferred capabilities.
+On **2027-01-02**, Sheshanshu Kumar explicitly accepted **Product Owner coordination** for the three gates below. The acceptance covers coordinating policy clarifications, obtaining qualified nominees and tracking required evidence. Architecture accountability and technical ownership remain unassigned. Each named owner must accept the role before conditional formal baseline approval. All three gates can remain open for a narrowly scoped baseline only after that accountable ownership, the bounded deferral and the release criteria are recorded. The public shell, public health API, shared contracts and workspace tooling have no direct dependency on these deferred capabilities.
+
+| Gate | Product Owner coordination |
+| --- | --- |
+| C-01 | **Accepted by Sheshanshu Kumar** on 2027-01-02. Coordinate grant-policy clarification and nominations. |
+| D19-OWN | **Accepted by Sheshanshu Kumar** on 2027-01-02. Coordinate ownership-policy clarification and nominations for query-isolation work. |
+| D-01 runtime | **Accepted by Sheshanshu Kumar** on 2027-01-02. Coordinate lifecycle policy questions and nominations for validation. All 22 cases remain Not Run. |
 
 | Gate | Accountable and technical owner | Required reviews | Affected work and release criterion |
 | --- | --- | --- | --- |
