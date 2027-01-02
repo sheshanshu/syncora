@@ -1,0 +1,16 @@
+{
+  "name": "syncora_validation",
+  "host": "127.0.0.1",
+  "port": 55432,
+  "portablePort": 55433,
+  "pgbouncerPort": 55434,
+  "poolProbeUser": "syncora_pool_probe",
+  "poolProbePassword": "disposable_pool_probe",
+  "marker": "syncora-tenant-isolation-harness-v1",
+  "migratorUser": "syncora_harness_migrator",
+  "migratorPassword": "disposable_migration_fixture",
+  "appUser": "syncora_harness_app",
+  "appPassword": "disposable_runtime_fixture",
+  "rlsUser": "syncora_harness_rls",
+  "rlsPassword": "disposable_rls_fixture"
+}

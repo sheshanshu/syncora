@@ -1,0 +1,93 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  moduleFormat    = "cjs"
+  previewFeatures = ["relationJoins"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Status {
+  ACTIVE
+  SUSPENDED
+  REVOKED
+}
+
+enum Permission {
+  READ
+  CREATE
+  UPDATE
+  DELETE
+}
+
+model Organization {
+  id          String                   @id
+  name        String
+  status      Status                   @default(ACTIVE)
+  lifecycleEpoch Int                   @default(dbgenerated("nextval('v06.subject_epoch'::regclass)")) @map("lifecycle_epoch")
+  createdAt   DateTime                 @default(now()) @map("created_at")
+  updatedAt   DateTime                 @updatedAt @map("updated_at")
+  memberships OrganizationMembership[]
+  resources   TenantResource[]
+  children    TenantResourceChild[]
+
+  @@map("organizations")
+}
+
+model User {
+  id          String                   @id
+  email       String                   @unique
+  status      Status                   @default(ACTIVE)
+  createdAt   DateTime                 @default(now()) @map("created_at")
+  updatedAt   DateTime                 @updatedAt @map("updated_at")
+  memberships OrganizationMembership[]
+
+  @@map("users")
+}
+
+model OrganizationMembership {
+  id             String         @id
+  organizationId String         @map("organization_id")
+  userId         String         @map("user_id")
+  status         Status         @default(ACTIVE)
+  permissions    Permission[]   @default([])
+  lifecycleEpoch Int             @default(dbgenerated("nextval('v06.subject_epoch'::regclass)")) @map("lifecycle_epoch")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  user           User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+  @@map("organization_memberships")
+}
+
+model TenantResource {
+  organizationId String                @map("organization_id")
+  id             String
+  name           String
+  description    String?
+  createdAt      DateTime              @default(now()) @map("created_at")
+  updatedAt      DateTime              @updatedAt @map("updated_at")
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  children       TenantResourceChild[]
+
+  @@id([organizationId, id])
+  @@map("tenant_resources")
+}
+
+model TenantResourceChild {
+  organizationId String         @map("organization_id")
+  id             String
+  resourceId     String         @map("tenant_resource_id")
+  name           String
+  createdAt      DateTime       @default(now()) @map("created_at")
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  resource       TenantResource @relation(fields: [organizationId, resourceId], references: [organizationId, id], onDelete: Cascade, onUpdate: Restrict, map: "harness_child_same_org_parent_fkey")
+
+  @@id([organizationId, id])
+  @@index([organizationId, resourceId])
+  @@map("tenant_resource_children")
+}
