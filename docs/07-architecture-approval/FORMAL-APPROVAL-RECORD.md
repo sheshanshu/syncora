@@ -1,6 +1,8 @@
 # Formal architecture approval record
 
-**Approval preparation.** Formal architecture approval and implementation authorization remain pending. Only explicit, attributable decisions recorded by the authorized approvers establish an outcome. See [FB-FDN-01](#foundation-only-baseline-decision-packet) for the foundation-only authority, revision set and conditions.
+**Approval preparation.** Formal architecture approval and implementation authorization remain pending. Only explicit, attributable decisions by authorized approvers establish an outcome. See [FB-FDN-01](#foundation-only-baseline-decision-packet).
+
+**Candidate for new signatures.** Review merged `main` at `d3901aea1df54dccc66e7c6e07414bef274832bc`, containing PR #3 merge `5d0e73dfb09783d7ceb23c890f418f04a5c4edb9` and PR #4 merge `d3901aea1df54dccc66e7c6e07414bef274832bc`. [Post-merge CI](https://github.com/sheshanshu/syncora/actions/runs/53281744984) passed at that SHA. Harness evidence stays at `0d612053620dccfc3192326f59c80862a8e5db9f`. The [impact assessment](IMPLEMENTATION-READINESS.md#impact-assessment-through-the-current-draft-revision) records continuity. Older reviewer references below retain their historical meaning.
 
 | Baseline field | Review entry |
 | --- | --- |
@@ -207,7 +209,7 @@ The route inventory is from [web App Router source](https://github.com/sheshansh
 
 On 2027-01-02, Sheshanshu Kumar accepted [Product Owner coordination for C-01, D19-OWN and D-01](IMPLEMENTATION-READINESS.md#deferred-gate-ownership-and-release). Architecture accountable and technical owners remain unassigned. All three release gates remain in effect.
 
-The [development handoff](DEVELOPMENT-START-HANDOFF.md#current-candidate-and-evidence) verifies the candidate through `c5f3e2c0b3f2f3b12ddbba595c563fe3f64fc8b9`. Since the candidate named above, the added material records decision authority and provides unsigned review worksheets. The harness and PR #4 evidence revisions and all dispositions retain their original scope. Before recording an outcome, confirm the then-current exact PR heads and the impact of subsequent governance changes. The earlier candidate and review references above preserve their historical meaning.
+The [development handoff](DEVELOPMENT-START-HANDOFF.md#current-candidate-and-evidence) verifies both merges, exact-main CI and evidence boundaries. The final baseline authority should record the exact merged candidate, accepted deferred-gate owners and separately signed RA-05 and RA-06 decisions following their personal reviews. Use the separate [Milestone 1 authorization proposal](DEVELOPMENT-START-HANDOFF.md#milestone-1-implementation-authorization-proposal) when foundation and protected-scope conditions are satisfied.
 
 | Authority | Evidence and outstanding confirmation |
 | --- | --- |
