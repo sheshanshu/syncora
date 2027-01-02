@@ -1,6 +1,8 @@
 # Formal architecture approval record
 
-**Approval preparation.** Formal architecture approval and implementation authorization remain pending. Only explicit, attributable decisions recorded by the authorized approvers establish an outcome. See [FB-FDN-01](#foundation-only-baseline-decision-packet) for the foundation-only authority, revision set and conditions.
+**Approval preparation.** Formal architecture approval and implementation authorization remain pending. Only explicit, attributable decisions by authorized approvers establish an outcome. See [FB-FDN-01](#foundation-only-baseline-decision-packet).
+
+**Candidate for new signatures.** Review merged `main` at `d3901aea1df54dccc66e7c6e07414bef274832bc`, containing PR #3 merge `5d0e73dfb09783d7ceb23c890f418f04a5c4edb9` and PR #4 merge `d3901aea1df54dccc66e7c6e07414bef274832bc`. [Post-merge CI](https://github.com/sheshanshu/syncora/actions/runs/53281744984) passed at that SHA. Harness evidence stays at `0d612053620dccfc3192326f59c80862a8e5db9f`. The [impact assessment](IMPLEMENTATION-READINESS.md#impact-assessment-through-the-current-draft-revision) records continuity. Older reviewer references below retain their historical meaning.
 
 | Baseline field | Review entry |
 | --- | --- |
@@ -121,6 +123,8 @@ Record each accountable reviewer by name, the evidence reference, the dispositio
 
 ### Foundation reviewer evidence packet
 
+The [current approval snapshot](#current-approval-snapshot) controls new reviewer requests. The revision references and observations below are retained as historical technical evidence.
+
 **Technical assessment date 2027-01-01.** The unsigned human records below target PR #3 `84bdc5ae77e16e1f6ff9dc23a6dc1848b01ade19`, PR #4 `50f97c5d4052253302246650a0d09b7f7052bad0`, and common `main` base `7c4b438e1f317bcc05e1ec2a038e28ebc0473bc3`. The separate tested and Product Owner-approved harness implementation is `0d612053620dccfc3192326f59c80862a8e5db9f`. The three later PR #3 commits change governance documents only, and the last commit preserves the technical basis of the RA-01–RA-04 confirmations at `00050e3aa1c3cac21cbc904804a54d51c12864fe`. Apply the [recorded impact assessment](IMPLEMENTATION-READINESS.md#impact-assessment-through-the-current-draft-revision) if including the later revision in the formal packet. Recheck the live heads before a reviewer attests.
 
 Use [product scope](../01-product/SCOPE-AND-BOUNDARIES.md), [permissions](../01-product/ROLE-PERMISSION-MATRIX.md), the [architecture overview](ARCHITECTURE-OVERVIEW.md), [decision register](../05-decisions/README.md), and [D-01 plan](D01-VALIDATION-TEST-PLAN.md) at the exact PR #3 revision. The [earlier advisory review](https://github.com/sheshanshu/syncora/pull/3#issuecomment-8254797747) is historical input. Both draft PRs have engineering comments and no formal GitHub approvals or outstanding GitHub review requests. The sole direct collaborator listed is the contributor. There are no repository teams or CODEOWNERS nominations, and [CONTRIBUTING.md](../../CONTRIBUTING.md#pull-requests-and-review) sets review expectations without naming approval authorities.
@@ -192,13 +196,35 @@ The route inventory is from [web App Router source](https://github.com/sheshansh
 
 **Baseline ID FB-FDN-01. Formal outcome PENDING. Final approval unsigned.** On 2027-01-01 Sheshanshu Kumar explicitly accepted responsibility for the foundation-only baseline approval decision and directed that his approval intent be recorded within the scope and limitations below. The source is his direct instruction dated 2027-01-01. Finalization remains subject to the required human dispositions and accepted gate ownership.
 
+#### Current approval snapshot
+
+| Review input | Verified identity and evidence |
+| --- | --- |
+| Merged foundation candidate | [Syncora main](https://github.com/sheshanshu/syncora/commit/d3901aea1df54dccc66e7c6e07414bef274832bc) at `d3901aea1df54dccc66e7c6e07414bef274832bc`. PR #3 merged at `5d0e73dfb09783d7ceb23c890f418f04a5c4edb9`. PR #4 merged at the current main SHA. |
+| Executable evidence | Public application sources, workspace, lockfile and CI match PR #4 head `50f97c5d4052253302246650a0d09b7f7052bad0`. Harness sources match tested `0d612053620dccfc3192326f59c80862a8e5db9f`. [Exact-main CI, local Windows verification and evidence limits](DEVELOPMENT-START-HANDOFF.md#current-candidate-and-evidence) |
+| Review snapshot | [Draft PR #5](https://github.com/sheshanshu/syncora/pull/5) targets main and contains governance documentation only. Each reviewer records the exact published commit they personally reviewed, alongside the merged main and source revisions. Reassess later changes before carrying a disposition forward. |
+
+The existing Product Owner and RA-01 through RA-04 records retain their original dispositions, scope and evidence revisions. This packet records no new approval or owner acceptance.
+
+#### Requests for qualified human reviewers
+
+Repository collaborator, contributor and prior review records yielded no eligible candidate for either open disposition. The Product Owner's personal qualification evidence for either self-review remains unsubstantiated. No reviewer was assigned or contacted. Send these requests separately after verifying a candidate’s relevant work and availability.
+
+| Request | Evidence and decision to return |
+| --- | --- |
+| **RA-05 · Architecture.** Please provide an attributable example of reviewing or designing TypeScript web/API service boundaries and dependency direction, then personally review the foundation snapshot. | Verify workspace and shared contracts, App Router/NestJS and health boundaries, CI/recovery evidence, and harness isolation. Confirm exclusions and accepted deferrals with owners and release criteria. [Architecture evidence and disposition](#ra-05-architecture-reviewer-request-and-decision-record) |
+| **RA-06 · Application Security.** Please provide attributable secure web/API and CI review work with threat assessment and privilege or isolation review, then personally review the foundation snapshot. | Verify public routes and disclosure, configuration, redirects and safe errors, CI permissions/dependencies, fixture roles, teardown and residual risks. Confirm applicable independent gates. Record the AppSec disposition separately. [Application Security evidence and disposition](#ra-06-application-security-reviewer-request-and-decision-record) |
+| **ER-02 · Independent protected authentication and authorization review.** Please show relevant independent identity, web session and authorization review work and disclose relationships to the design and implementation. | Review the provider and identity binding, session/CSRF and revocation contracts, membership and context propagation, concealment, audit, threat model and acceptance evidence. Record the reviewed protected design revision, findings, required changes and disposition before protected implementation. [Independent gates](IMPLEMENTATION-READINESS.md#independent-external-review-gates) · [Protected security and acceptance evidence](DEVELOPMENT-START-HANDOFF.md#security-assessment-and-acceptance-evidence) |
+
+For RA-05 and RA-06 return name, role, relevant evidence, relationship, overlap and independence, reviewed revisions, actual date, verification performed, conditions, and one personally signed disposition from APPROVE, APPROVE WITH CONDITIONS, DEFER or REJECT. An eligible self-review discloses the overlap and absence of independence. The [system-wide cybersecurity architecture assessment](DEVELOPMENT-START-HANDOFF.md#principal-cybersecurity-architecture-assessment) remains separate from the Application Security disposition.
+
 #### Authority acceptance and foundation-only approval intent
 
 | Field | Record |
 | --- | --- |
 | Decision authority and relationship | **Sheshanshu Kumar** accepted the foundation-only baseline decision role. He authored and contributed to both PRs, is the Product Owner, and recorded the prior scoped Database, Infrastructure and Operations confirmations. Independence is none. |
 | Intended decision | Approve only the foundation scope below when the mandatory prerequisites are satisfied. Authority acceptance and approval intent are recorded. Formal effect, approval date and final attestation remain pending. |
-| Candidate revision set | PR #3 `dc0eae62da4bc17c8c81b9467999a44b09acc828`, PR #4 `50f97c5d4052253302246650a0d09b7f7052bad0`, and common `main` base `7c4b438e1f317bcc05e1ec2a038e28ebc0473bc3`. The reviewer packet at `84bdc5ae77e16e1f6ff9dc23a6dc1848b01ade19` remains historical evidence. The subsequent commit changes only this record and the readiness register. Confirm the exact revision set before signing. |
+| Historical candidate revision set | PR #3 `dc0eae62da4bc17c8c81b9467999a44b09acc828`, PR #4 `50f97c5d4052253302246650a0d09b7f7052bad0`, and common `main` base `7c4b438e1f317bcc05e1ec2a038e28ebc0473bc3`. The reviewer packet at `84bdc5ae77e16e1f6ff9dc23a6dc1848b01ade19` remains historical evidence. The subsequent commit changes only this record and the readiness register. Confirm the exact revision set before signing. |
 | Prior dispositions and evidence | PO-FDN-01 retains its original approved SHAs. RA-01–RA-04 at `00050e3aa1c3cac21cbc904804a54d51c12864fe` retain their documented scope. The 166-case local Compose evidence belongs to tested harness `0d612053620dccfc3192326f59c80862a8e5db9f`. [Foundation CI](https://github.com/sheshanshu/syncora/actions/runs/53118982256) passed on the exact PR #4 SHA. The recorded Windows smoke run covered the built preview’s outage and recovery. [Revision impact and limitations](IMPLEMENTATION-READINESS.md#impact-assessment-through-the-current-draft-revision) |
 | Known limitations and residual risks | The harness verifies synthetic fixtures in an isolated environment. Public-shell evidence covers local health and failure states, and historical smoke deadline variation remains a reliability observation. Keep local exposure and fixture credentials confined. Production access, data, supply-chain assurance, hosting and recovery retain separate gates. |
 | Unmet prerequisites | RA-05 and RA-06 require separate qualified, personally attested decisions. C-01, D19-OWN and D-01 need named, consenting accountable and technical owners and accepted release conditions before a deferral can support conditional baseline approval. See the [deferred-gate register](IMPLEMENTATION-READINESS.md#deferred-gate-ownership-and-release). |
@@ -207,7 +233,7 @@ The route inventory is from [web App Router source](https://github.com/sheshansh
 
 On 2027-01-02, Sheshanshu Kumar accepted [Product Owner coordination for C-01, D19-OWN and D-01](IMPLEMENTATION-READINESS.md#deferred-gate-ownership-and-release). Architecture accountable and technical owners remain unassigned. All three release gates remain in effect.
 
-The [development handoff](DEVELOPMENT-START-HANDOFF.md#current-candidate-and-evidence) verifies the candidate through `c5f3e2c0b3f2f3b12ddbba595c563fe3f64fc8b9`. Since the candidate named above, the added material records decision authority and provides unsigned review worksheets. The harness and PR #4 evidence revisions and all dispositions retain their original scope. Before recording an outcome, confirm the then-current exact PR heads and the impact of subsequent governance changes. The earlier candidate and review references above preserve their historical meaning.
+The [development handoff](DEVELOPMENT-START-HANDOFF.md#current-candidate-and-evidence) verifies both merges, exact-main CI and evidence boundaries. The final baseline authority should record the exact merged candidate, accepted deferred-gate owners and separately signed RA-05 and RA-06 decisions following their personal reviews. Use the separate [Milestone 1 authorization proposal](DEVELOPMENT-START-HANDOFF.md#milestone-1-implementation-authorization-proposal) when foundation and protected-scope conditions are satisfied.
 
 | Authority | Evidence and outstanding confirmation |
 | --- | --- |
@@ -226,6 +252,12 @@ After the applicable independent reviews, qualified decisions and accepted owner
 | Formal architecture baseline | Name accountable reviewers and designate the immutable baseline. Review the [166 passing fixture cases](IMPLEMENTATION-READINESS.md#engineering-evidence) against the applicable criteria and preserve the [historical result](#recorded-validation-evidence). Record dated approvals and dispositions, the baseline outcome, and the owner and gate for each deferred dependency. | Pending |
 | Foundation implementation | The named authorizing authority records separate explicit authorization for the agreed foundation-only scope after formal baseline sign-off and before implementation starts. | Pending |
 | First protected slice | Approve its exact scope separately. Resolve applicable D-01/D-02/D-03/D-12 ownership and schema decisions, D-04/D-15/D-19 session, API and tenant access contracts, and relevant D-17 cutoffs and evidence. | Pending |
+
+#### FB-FDN-01 final response for the baseline authority
+
+Once the recorded prerequisites are satisfied, Sheshanshu Kumar personally records the following fields. The response is unsigned and pending.
+
+> I record [outcome] for FB-FDN-01 on [date], for merged main [SHA] and governance snapshot [SHA]. I reviewed RA-05 [signed record], RA-06 [signed record], scoped RA-01 through RA-04 [evidence], and deferred-gate owners and release conditions [acceptance records]. This decision applies solely to the recorded foundation scope and exclusions. Conditions and evidence limits are [list]. Any revision change requires impact assessment. Implementation authorization remains a separate decision.
 
 ## Implementation authorization
 

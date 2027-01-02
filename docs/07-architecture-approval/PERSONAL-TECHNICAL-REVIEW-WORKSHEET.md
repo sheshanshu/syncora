@@ -1,5 +1,9 @@
 # Personal technical review worksheet
 
+For a new disposition or seat acceptance, use the [current approval snapshot](FORMAL-APPROVAL-RECORD.md#current-approval-snapshot) and the [deferred-gate acceptance statements](IMPLEMENTATION-READINESS.md#deferred-gate-ownership-and-release).
+
+**Historical pre-merge evidence snapshot.** Preserve the tested source references below and use the [post-merge handoff](DEVELOPMENT-START-HANDOFF.md#current-candidate-and-evidence) to confirm current main, CI and the candidate before attesting.
+
 **Prepared for Sheshanshu Kumar, 2027-01-02.** Supporting evidence for [FB-FDN-01 and its unsigned human decision records](FORMAL-APPROVAL-RECORD.md#foundation-reviewer-evidence-packet). Sheshanshu is the Product Owner, foundation baseline decision authority and primary contributor. A personal review would disclose those overlapping roles and lack of independence. Personal answers, eligibility decisions, signatures and ownership acceptances are blank.
 
 ## Evidence and revision key
